@@ -20,7 +20,7 @@ https://muse.ai/s/shan-she-cha-ting-ju6xvxhxg3txndxd/M71PuZfpzDEoWMa_C1WmcXdv-1E
 
 ### 離線遊玩 / 原始碼
 
-原始碼就是同資料夾的 `index.html`（單檔，含全部 HTML/CSS/JS，素材內嵌），下載後雙擊即可遊玩，也可以直接打開看程式。
+原始碼在同資料夾：`index.html` 是全部 HTML/CSS/JS 程式，`assets/*.js` 是內嵌美術素材（base64）。下載整個資料夾後雙擊 `index.html` 即可離線遊玩，也可以直接打開 `index.html` 看程式。
 
 離線版不連外部網站、不抓 CDN、不抓外部字體，素材全部內嵌。沒有網路、公司網路連不到外部網站時，也能打開。
 
