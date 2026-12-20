@@ -259,6 +259,13 @@
   .growth i{display:block;height:100%;background:linear-gradient(90deg,#7d9b6a,#cfe0ae);border-radius:99px;transition:width .7s cubic-bezier(.22,1,.36,1)}
   .plot .btn{width:100%;padding:6px 4px;font-size:13px}
   .watered-tag{position:absolute;top:8px;right:9px;font-size:10.5px;letter-spacing:.1em;color:#a9c8d8}
+  .term-tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:10.5px;letter-spacing:.14em;
+    border:1px solid rgba(232,205,160,.35);color:#e8d9b8;vertical-align:2px;margin-left:5px}
+  .term-tag.peak{background:linear-gradient(180deg,rgba(238,220,182,.9),rgba(214,188,143,.85));color:#37412f;border-color:rgba(255,246,222,.7)}
+  .term-tag.ok{color:#cfe0ae;border-color:rgba(168,198,154,.5)}
+  .term-tag.rest{color:#9fb4c4;border-color:rgba(147,188,203,.4)}
+  .chip .term-tag{margin-left:2px}
+  .chip.sel .term-tag{color:#37412f;border-color:rgba(55,65,47,.45);background:rgba(255,252,240,.35)}
 
   .shop-item,.inv-item{
     display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:14px;margin-bottom:8px;
@@ -965,27 +972,27 @@ try{
 
 <script>
 "use strict";
-/* 版本：目前 V1.3。之後每次更新遞增版號（V1.4、V1.5……），只改這一行，
+/* 版本：目前 V1.4。之後每次更新遞增版號（V1.5、V1.6……），只改這一行，
    歡迎卡角落與說明面板的版號會同步顯示。 */
-var VERSION = "V1.3";
+var VERSION = "V1.4";
 /* ================= 資料 ================= */
 var FLAVORS = ["清香","甘甜","溫潤","清涼"];
 var FLAVOR_COLORS = ["#a8c69a","#e3c07f","#d29a72","#93bccb"];
 var FLAVOR_TEMP = [80,85,90,75]; // 各風味的理想水溫
 
 var PLANTS = {
-  shancha:{name:"山茶", color:"#e9e4d2", flavor:[9,3,4,2], grow:34, seedCost:10, seasons:["春","秋"], desc:"高山老茶樹的嫩葉，清香是山嵐的味道。"},
-  shanju:{name:"山菊", color:"#e8c95e", flavor:[6,3,2,7], grow:30, seedCost:10, seasons:["秋"], desc:"秋日山坡的小黃花，泡開像一小撮陽光。"},
-  guihua:{name:"桂花", color:"#e0a458", flavor:[5,9,5,1], grow:26, seedCost:12, seasons:["秋"], desc:"甜香濃郁，阿婆說像年輕時巷口的桂花糕。"},
-  moli:{name:"茉莉", color:"#f2efe2", flavor:[9,5,3,3], grow:28, seedCost:14, seasons:["夏"], desc:"夜裡才香的花，清香裡帶一點溫柔。"},
-  meigui:{name:"玫瑰", color:"#c97b84", flavor:[6,7,6,1], grow:24, seedCost:16, seasons:["春"], desc:"花瓣要一片片摘，急不得。"},
-  bohe:{name:"薄荷", color:"#7fb98e", flavor:[4,2,1,10], grow:42, seedCost:8, seasons:["夏"], desc:"摘一片揉碎，整個庭院都醒了。"},
-  zisu:{name:"紫蘇", color:"#9a7ba8", flavor:[4,3,8,3], grow:32, seedCost:12, seasons:["夏","秋"], desc:"葉背是紫的，溫潤養胃。"},
-  xunyicao:{name:"薰衣草", color:"#a08fc4", flavor:[7,4,7,2], grow:22, seedCost:18, seasons:["夏"], desc:"香氣安神，適合睡不好的夜晚。", lockStory:2},
-  songzhen:{name:"松針", color:"#5f8266", flavor:[5,1,3,8], grow:20, seedCost:14, seasons:["冬","春"], desc:"老松新針，清冽如雪後空氣。"},
-  jiang:{name:"嫩薑", color:"#e3c493", flavor:[2,3,10,0], grow:26, seedCost:12, seasons:["冬"], desc:"埋在土裡的暖意，驅寒最好。"},
-  hongzao:{name:"紅棗", color:"#b45a4a", flavor:[2,9,8,0], grow:20, seedCost:16, seasons:["秋","冬"], desc:"曬過太陽的甜，補氣也補心。", lockStory:4},
-  xuecha:{name:"雪茶", color:"#dfe9e4", flavor:[8,4,5,6], grow:16, seedCost:26, seasons:["冬"], desc:"只在雪線之上生長的傳說茶芽。", lockStory:6}
+  shancha:{name:"山茶", color:"#e9e4d2", flavor:[9,3,4,2], grow:34, seedCost:10, seasons:["春","秋"], terms:[1,5], desc:"高山老茶樹的嫩葉，清香是山嵐的味道。"},
+  shanju:{name:"山菊", color:"#e8c95e", flavor:[6,3,2,7], grow:30, seedCost:10, seasons:["秋"], terms:[14,17], desc:"秋日山坡的小黃花，泡開像一小撮陽光。"},
+  guihua:{name:"桂花", color:"#e0a458", flavor:[5,9,5,1], grow:26, seedCost:12, seasons:["秋"], terms:[14,17], desc:"甜香濃郁，阿婆說像年輕時巷口的桂花糕。"},
+  moli:{name:"茉莉", color:"#f2efe2", flavor:[9,5,3,3], grow:28, seedCost:14, seasons:["夏"], terms:[7,11], desc:"夜裡才香的花，清香裡帶一點溫柔。"},
+  meigui:{name:"玫瑰", color:"#c97b84", flavor:[6,7,6,1], grow:24, seedCost:16, seasons:["春"], terms:[3,6], desc:"花瓣要一片片摘，急不得。"},
+  bohe:{name:"薄荷", color:"#7fb98e", flavor:[4,2,1,10], grow:42, seedCost:8, seasons:["夏"], terms:[6,11], desc:"摘一片揉碎，整個庭院都醒了。"},
+  zisu:{name:"紫蘇", color:"#9a7ba8", flavor:[4,3,8,3], grow:32, seedCost:12, seasons:["夏","秋"], terms:[8,13], desc:"葉背是紫的，溫潤養胃。"},
+  xunyicao:{name:"薰衣草", color:"#a08fc4", flavor:[7,4,7,2], grow:22, seedCost:18, seasons:["夏"], terms:[7,10], desc:"香氣安神，適合睡不好的夜晚。", lockStory:2},
+  songzhen:{name:"松針", color:"#5f8266", flavor:[5,1,3,8], grow:20, seedCost:14, seasons:["冬","春"], terms:[18,2], desc:"老松新針，清冽如雪後空氣。"},
+  jiang:{name:"嫩薑", color:"#e3c493", flavor:[2,3,10,0], grow:26, seedCost:12, seasons:["冬"], terms:[18,23], desc:"埋在土裡的暖意，驅寒最好。"},
+  hongzao:{name:"紅棗", color:"#b45a4a", flavor:[2,9,8,0], grow:20, seedCost:16, seasons:["秋","冬"], terms:[15,19], desc:"曬過太陽的甜，補氣也補心。", lockStory:4},
+  xuecha:{name:"雪茶", color:"#dfe9e4", flavor:[8,4,5,6], grow:16, seedCost:26, seasons:["冬"], terms:[20,23], desc:"只在雪線之上生長的傳說茶芽。", lockStory:6}
 };
 var BASE_ING = {
   dongding:{name:"凍頂烏龍", color:"#8a9a5b", flavor:[7,4,6,1], desc:"山下老茶行寄來的茶底，溫潤耐泡。", buyCost:14}
@@ -1226,6 +1233,8 @@ var MEMORIES=[
    src:"scene.jpg",style:"background-image:var(--bg-scene);background-size:cover;background-position:68% 18%;filter:brightness(.92) saturate(.92) hue-rotate(-10deg)",fx:.68,fy:.18,filter:"brightness(.92) saturate(.92) hue-rotate(-10deg)"},
   {id:"meteor",name:"流星雨之夜",verse:"流星一顆顆劃過，貓抬起頭，我們都許了願。",clue:"流星雨接近極大的夜晚，抬頭等一顆流星。",
    src:"scene.jpg",style:"background-image:var(--bg-scene);background-size:cover;background-position:58% 14%;filter:brightness(.8) saturate(.9) hue-rotate(-14deg)",fx:.58,fy:.14,filter:"brightness(.8) saturate(.9) hue-rotate(-14deg)"},
+  {id:"solstice",name:"冬至夜",verse:"夜至最長，燈才最亮。湯圓浮起時，茶也正溫。",clue:"一年夜最長的那晚，來茶庭坐坐，燈會多亮一盞。",
+   src:"scene.jpg",style:"background-image:var(--bg-scene);background-size:cover;background-position:46% 52%;filter:brightness(.86) saturate(1.05) sepia(.22)",fx:.46,fy:.52,filter:"brightness(.86) saturate(1.05) sepia(.22)"},
   {id:"signature",name:"代表茶",verse:"這一壺，是你親手調出的山。",clue:"調出一壺品質 90 以上的茶，它會成為代表作。",
    src:"teaware.jpg",style:"background-image:var(--bg-teaware);background-size:400% 200%;background-position:66.6% 100%",fx:.625,fy:.75,filter:"sepia(.06)",crop:[.5,.5,.25,.5]},
   {id:"next",name:"下一座茶庭",verse:"燈還亮著。下一座山，下一間茶舍，也有人在等。",clue:"主線與番外都說完之後，遠山會有回音。",
@@ -1247,7 +1256,8 @@ var OFFICIAL_POEMS=[
   {id:"off5",title:"流沙河",body:"河水磨圓石\n等待磨圓人\n今晚不守望\n只喝一杯茶",author:"山舍茶庭",theme:"守望者",style:"mist",source:"official"},
   {id:"off6",title:"阿婆的信",body:"信裡夾桂花\n山下看見燈\n人老心不老\n山路還亮著",author:"山舍茶庭",theme:"阿婆",style:"lamp",source:"official"},
   {id:"off7",title:"貓夢",body:"橘貓蜷爐邊\n夢裡有雪夜\n認得這盞燈\n便不再流浪",author:"山舍茶庭",theme:"貓",style:"lamp",source:"official"},
-  {id:"off8",title:"四季茶",body:"春櫻夏螢火\n秋桂冬雪白\n一壺茶裡\n四季都坐下",author:"山舍茶庭",theme:"山舍茶庭",style:"mist",source:"official"}
+  {id:"off8",title:"四季茶",body:"春櫻夏螢火\n秋桂冬雪白\n一壺茶裡\n四季都坐下",author:"山舍茶庭",theme:"山舍茶庭",style:"mist",source:"official"},
+  {id:"off9",title:"冬至夜",body:"夜至最長，燈才最亮\n湯圓浮起時，茶也正溫\n你種下的安靜\n明天起，一寸一寸回光",author:"山舍茶庭",theme:"冬",style:"lamp",source:"official"}
 ];
 var POEM_INTERPRETATIONS=[
   "解籤：不必急著趕路。燈亮著的地方，就是方向。",
@@ -1334,7 +1344,7 @@ function sunLongitude(date){
 function solarTermAt(date){
   var rel=((sunLongitude(date)-315)%360+360)%360;
   var idx=Math.floor(rel/15), into=rel-idx*15;
-  return {name:SOLAR_TERMS[idx],next:SOLAR_TERMS[(idx+1)%24],
+  return {name:SOLAR_TERMS[idx],next:SOLAR_TERMS[(idx+1)%24],idx:idx,into:into,
     daysToNext:Math.max(0,Math.round((15-into)/0.9856))};
 }
 function dayOfYear(date){
@@ -1370,7 +1380,9 @@ function astroDate(){
   var now=new Date();
   if(typeof S==="undefined"||S.timeMode==="real") return now;
   var d=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  if(typeof ui!=="undefined"&&ui.previewSeason){
+  if(typeof ui!=="undefined"&&ui.previewSolstice){
+    d=new Date(now.getFullYear(),11,22); /* 冬至當晚，節氣公式自然落在冬至窗內 */
+  }else if(typeof ui!=="undefined"&&ui.previewSeason){
     var month={"春":3,"夏":6,"秋":9,"冬":0}[ui.previewSeason];
     d=new Date(now.getFullYear(),month,15);
   }
@@ -1410,7 +1422,7 @@ function astroInfo(){
   var d=astroDate();
   var key=d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()+"-"+d.getHours()+"-"+
     (typeof S!=="undefined"?S.phase:0)+"-"+(typeof S!=="undefined"?S.timeMode:"")+"-"+
-    (typeof ui!=="undefined"?(ui.previewSeason||"")+"-"+(ui.previewMoonAge==null?"":ui.previewMoonAge):"")+"-"+
+    (typeof ui!=="undefined"?(ui.previewSeason||"")+"-"+(ui.previewMoonAge==null?"":ui.previewMoonAge)+"-"+(ui.previewSolstice?"solstice":""):"")+"-"+
     (typeof S!=="undefined"?S.latBand||"tw":"tw");
   var nowMs=Date.now();
   if(astroCache.info&&astroCache.key===key&&nowMs-astroCache.at<30000) return astroCache.info;
@@ -1421,10 +1433,62 @@ function astroInfo(){
     date:d, age:age, illum:moonIllum(age), phaseName:moonPhaseName(age),
     term:solarTermAt(d), season:season, sun:sunTimes(d),
     shower:showerInfo(d), constellation:mainConstellation(season),
-    preview:!!(typeof ui!=="undefined"&&(ui.previewSeason||ui.previewMoonAge!=null)&&S.timeMode!=="real")
+    solstice:isSolsticeWindow(d),
+    preview:!!(typeof ui!=="undefined"&&(ui.previewSeason||ui.previewMoonAge!=null||ui.previewSolstice)&&S.timeMode!=="real")
   };
   astroCache={at:nowMs,key:key,info:info};
   return info;
+}
+/* ================= 二十四節氣種植 =================
+   每種植物有適宜節氣範圍（PLANTS.terms，索引對應 SOLAR_TERMS，可跨年）。
+   當令：範圍內，生長較快、收成多一份；可種：範圍前後兩個節氣內，正常生長；
+   休眠：其餘時候長得慢，但不枯萎、不懲罰，等節氣到了就醒。 */
+function termRangeLabel(id){
+  var p=PLANTS[id]; if(!p||!p.terms) return "";
+  return SOLAR_TERMS[p.terms[0]]+"–"+SOLAR_TERMS[p.terms[1]];
+}
+function plantTermState(id,idx){
+  var p=PLANTS[id];
+  if(idx==null) idx=astroInfo().term.idx;
+  if(!p||!p.terms) return {key:"ok",label:"可種",mult:1};
+  var a=p.terms[0], b=p.terms[1], i;
+  var inRange = a<=b ? (idx>=a&&idx<=b) : (idx>=a||idx<=b);
+  if(inRange) return {key:"peak",label:"當令",mult:1.35};
+  var dist=99;
+  for(i=1;i<=12;i++){
+    if(((a-i)%24+24)%24===idx||((b+i)%24)===idx){ dist=i; break; }
+  }
+  if(dist<=2) return {key:"ok",label:"可種",mult:1};
+  return {key:"rest",label:"休眠",mult:.55};
+}
+function termTagHTML(id){
+  var st=plantTermState(id);
+  return '<span class="term-tag '+st.key+'">'+st.label+'</span>';
+}
+function todayPlantAdvice(){
+  var idx=astroInfo().term.idx, peak=[], ok=[];
+  Object.keys(PLANTS).forEach(function(id){
+    var p=PLANTS[id];
+    if(p.lockStory&&S.story<p.lockStory) return;
+    var st=plantTermState(id,idx);
+    if(st.key==="peak") peak.push(p.name);
+    else if(st.key==="ok") ok.push(p.name);
+  });
+  return {peak:peak,ok:ok};
+}
+function todayPlantAdviceHTML(){
+  var adv=todayPlantAdvice(), a=astroInfo();
+  var line="今日宜種：";
+  line+=adv.peak.length?("<b>"+adv.peak.join("、")+"</b> 正當令，生長較快、收成多一份")
+                       :"眼下沒有正當令的植物";
+  if(adv.ok.length) line+="；"+adv.ok.join("、")+" 也可種";
+  line+="。休眠期的植物不枯萎，只是長得慢，等節氣到了就醒。";
+  return line;
+}
+/* 冬至窗：太陽黃經 270° 前後約一天（冬至前一晚到當晚） */
+function isSolsticeWindow(date){
+  var diff=((sunLongitude(date)-270)%360+540)%360-180;
+  return Math.abs(diff/0.9856)<=1.05;
 }
 function seasonalLine(){
   var a=astroInfo(), ph=typeof S!=="undefined"?S.phase:3;
@@ -1435,6 +1499,7 @@ function seasonalLine(){
     "冬":"「冬天的茶要趁熱喝。雪落在瓦上，屋裡的燈就顯得更暖了。」"
   };
   var line=bySeason[a.season]||bySeason["秋"];
+  if(a.solstice) return "「今晚是冬至前後，夜最長。我帶了湯圓來，配你的茶，慢慢吃。夜至最長，燈才最亮。」";
   if(ph>=3&&a.phaseName==="滿月") line="「今晚月亮這麼圓，茶也照得亮亮的。月圓的時候，人心也容易圓。」";
   else if(ph>=3&&a.shower.active&&a.shower.active.intensity>.45)
     line="「聽說這幾晚有"+a.shower.active.shower.name+"。貓都抬頭看，我們也陪牠看一會兒。」";
@@ -1466,6 +1531,7 @@ function astroCardHTML(){
     previewHTML='<div class="field-label">悠閒預覽 · 季節與月相（切回實時即恢復真實日期）</div>'+
       '<div class="chips">'+seasonChips+'</div>'+
       '<div class="chips" style="margin-top:8px">'+moonChips+
+      '<button class="chip '+(ui.previewSolstice?'sel':'')+'" data-action="preview-solstice">冬至夜</button>'+
       '<button class="chip" data-action="preview-clear">回到真實</button></div>';
   }
   var latChips=Object.keys(LAT_BANDS).map(function(k){
@@ -1479,7 +1545,9 @@ function astroCardHTML(){
     ' · 下一個節氣「'+esc(a.term.next)+'」約 '+a.term.daysToNext+' 天後</div></div></div>'+
     '<div class="fate-line">日出約 '+hourLabel(a.sun.sunrise)+' · 日落約 '+hourLabel(a.sun.sunset)+
     '（'+esc(latBand().name)+' '+esc(latBand().desc)+' 近似）<br>'+
-    '今晚主要星空：<b>'+esc(a.constellation)+'</b>'+(a.season==="夏"?'，銀河淡淡橫過天頂':'')+'<br>'+showerLine+'</div>'+
+    '今晚主要星空：<b>'+esc(a.constellation)+'</b>'+(a.season==="夏"?'，銀河淡淡橫過天頂':'')+'<br>'+showerLine+
+    '<br>'+todayPlantAdviceHTML()+
+    (a.solstice?'<br><b>冬至夜</b>：一年夜最長的時候，茶桌上多了一盞不常亮的燈。湯圓配茶，慢慢吃。':'')+'</div>'+
     previewHTML+
     '<div class="field-label">觀測緯度（影響日出日落、星空與季節）</div><div class="chips">'+latChips+'</div>'+
     '<p class="hint" style="margin-top:10px">月相、節氣、星空與流星雨都由離線公式依日期計算，不連外網、不需定位。場景隨時段、月相、季節、天氣、風與小生物組合，每次打開都有一點不同。</p></div>';
@@ -1697,7 +1765,7 @@ normalizeState();
 
 /* UI 暫態 */
 var ui = { tab:null, seedSel:"shancha", brewSel:[], temp:82, teaSel:null, lastBrew:null, brewing:false,
-  poemTheme:"山舍茶庭", poemStyle:"mist", poemPromptIdx:0, poemDraft:{title:"",body:"",author:""}, drawing:false, previewSeason:null, previewMoonAge:null };
+  poemTheme:"山舍茶庭", poemStyle:"mist", poemPromptIdx:0, poemDraft:{title:"",body:"",author:""}, drawing:false, previewSeason:null, previewMoonAge:null, previewSolstice:false };
 
 /* ================= 工具 ================= */
 function $(id){ return document.getElementById(id); }
@@ -1744,7 +1812,7 @@ function settlePlants(){
       var hrs=(now-plot.lastTickAt)/3600000;
       if(hrs>0){
         var rate=100/matureHours(plot.id);
-        if(PLANTS[plot.id].seasons.indexOf(seasonOf(S.day))>=0) rate*=1.3;
+        rate*=plantTermState(plot.id).mult; /* 當令快、休眠慢、不枯萎 */
         if(plot.waterBoostUntil && plot.waterBoostUntil>now) rate*=1.55;
         plot.growth=clamp(plot.growth+hrs*rate,0,100);
       }
@@ -1782,7 +1850,7 @@ function setTimeMode(mode){
   var now=Date.now();
   S.plots.forEach(function(plot){ if(plot) plot.lastTickAt=now; });
   if(mode==="real"){
-    ui.previewSeason=null; ui.previewMoonAge=null;
+    ui.previewSeason=null; ui.previewMoonAge=null; ui.previewSolstice=false;
     S.lastRealDate=todayStr();
     syncRealTime();
     toast("切換為<b>實時模式</b>：茶庭跟著你的日子走。現在 "+realClockStr()+"，"+PHASES[S.phase].name+"。");
@@ -1837,6 +1905,8 @@ function checkMemories(silent){
   if(astroNow.illum>.92&&S.phase>=3) unlockMemory("fullmoon",astroNow.phaseName+" · 月齡 "+astroNow.age.toFixed(1),silent);
   if(astroNow.shower.active&&astroNow.shower.active.intensity>.55&&S.phase>=3)
     unlockMemory("meteor",astroNow.shower.active.shower.name,silent);
+  if(astroNow.solstice)
+    unlockMemory("solstice","冬至 · 夜至最長，燈才最亮",silent);
   var best=S.teas.reduce(function(a,t){return Math.max(a,t.quality)},0);
   if(best>=90){
     var bt=S.teas.filter(function(t){return t.quality===best})[0];
@@ -2034,11 +2104,12 @@ function emptyPlotSVG(){
 
 function gardenHTML(){
   var season=seasonOf(S.day);
+  var astro=astroInfo();
   var seedChips = Object.keys(PLANTS).filter(function(id){return (S.seeds[id]||0)>0}).map(function(id){
     var p=PLANTS[id];
     return '<button class="chip '+(ui.seedSel===id?"sel":"")+'" data-action="sel-seed" data-id="'+id+'">'+
       '<span class="dot" style="background:'+p.color+';color:'+p.color+'"></span>'+p.name+
-      '<span class="cnt">種子 ×'+S.seeds[id]+'</span></button>';
+      '<span class="cnt">種子 ×'+S.seeds[id]+'</span>'+termTagHTML(id)+'</button>';
   }).join("") || '<span class="hint">沒有種子了，到下方用寧靜換一些，或去庭院採集。</span>';
 
   var plots = S.plots.map(function(plot,i){
@@ -2055,7 +2126,7 @@ function gardenHTML(){
     return '<div class="plot '+(ready?"ready":"")+'">'+(plot.watered&&!ready?'<span class="watered-tag">已澆水</span>':"")+
       '<div class="soil">'+(plot.growth<18?plantSVG(plot.id,plot.growth)
         :'<div class="plant-art" style="'+plantArtStyle(plot.id)+';opacity:'+(.55+plot.growth/230)+';transform:scale('+(.74+plot.growth/330)+')"></div>')+'</div>'+
-      '<div class="p-name">'+p.name+'</div><div class="p-state">'+state+' · '+Math.floor(plot.growth)+'%</div>'+
+      '<div class="p-name">'+p.name+termTagHTML(plot.id)+'</div><div class="p-state">'+state+' · '+Math.floor(plot.growth)+'% · 適宜 '+termRangeLabel(plot.id)+'</div>'+
       '<div class="growth"><i style="width:'+clamp(plot.growth,0,100)+'%"></i></div>'+
       (ready
         ? '<button class="btn small primary" data-action="harvest" data-i="'+i+'">收成</button>'
@@ -2065,11 +2136,11 @@ function gardenHTML(){
 
   var shop = Object.keys(PLANTS).map(function(id){
     var p=PLANTS[id], locked = p.lockStory && S.story<p.lockStory;
-    var inSeason = p.seasons.indexOf(season)>=0;
+    var tState = plantTermState(id);
     return '<div class="shop-item '+(locked?"locked":"")+'">'+
       '<span class="dot" style="background:'+p.color+';color:'+p.color+'"></span>'+
       '<div class="grow"><div class="nm">'+p.name+'種子 <span style="color:#c4b28d;font-size:12px">持有 '+(S.seeds[id]||0)+'</span></div>'+
-      '<div class="ds">'+(locked?("聽完阿婆第 "+p.lockStory+" 章故事後解鎖"):esc(p.desc)+' 適種：'+p.seasons.join("、")+(inSeason?"（當季生長較快）":""))+'</div></div>'+
+      '<div class="ds">'+(locked?("聽完阿婆第 "+p.lockStory+" 章故事後解鎖"):esc(p.desc)+' 適宜節氣：'+termRangeLabel(id)+'（'+(tState.key==="peak"?"當令，生長較快、收成多一份":tState.key==="ok"?"可種":"休眠期，長得慢但不枯萎")+'）')+'</div></div>'+
       '<button class="btn small" data-action="buy-seed" data-id="'+id+'" '+(locked||S.serenity<p.seedCost?"disabled":"")+'>寧靜 '+p.seedCost+'</button></div>';
   }).join("");
 
@@ -2078,12 +2149,13 @@ function gardenHTML(){
     return '<span class="chip"><span class="dot" style="background:'+p.color+';color:'+p.color+'"></span>'+p.name+'<span class="cnt">×'+S.inv[id]+'</span></span>';
   }).join("") || '<span class="hint">茶材庫是空的。</span>';
 
-  return '<div class="section-label">選擇種子</div><div class="chips">'+seedChips+'</div>'+
+  return '<div class="mode-note" style="margin-top:0"><b>'+esc(astro.term.name)+'</b> · '+todayPlantAdviceHTML()+'</div>'+
+    '<div class="section-label">選擇種子</div><div class="chips">'+seedChips+'</div>'+
     '<div class="section-label">六格花畦</div><div class="plots">'+plots+'</div>'+
     '<div class="row" style="margin-top:13px">'+
       '<button class="btn small" data-action="water-all">一鍵澆水</button>'+
       '<button class="btn small" data-action="forage">庭院採集</button>'+
-      '<span class="hint" style="font-size:12.5px">'+(S.weather.n==="細雨"||S.weather.n==="細雪"?"今日有雨雪，花畦已自動濕潤。":"當季植物澆水後長得更快。")+'</span></div>'+
+      '<span class="hint" style="font-size:12.5px">'+(S.weather.n==="細雨"||S.weather.n==="細雪"?"今日有雨雪，花畦已自動濕潤。":"當令植物澆水後長得更快，休眠期只是慢，不枯萎。")+'</span></div>'+
     '<div class="section-label">茶材庫</div><div class="chips">'+inv+'</div>'+
     '<div class="row" style="margin-top:11px"><button class="btn small" data-action="buy-base" '+(S.serenity<BASE_ING.dongding.buyCost?"disabled":"")+'>向山下茶行訂凍頂烏龍（寧靜 '+BASE_ING.dongding.buyCost+'）</button></div>'+
     '<div class="section-label">種子小鋪</div>'+shop;
@@ -2234,7 +2306,7 @@ function journalHTML(){
       ? '<p class="hint">實時模式下，時光跟著真實時間走，不必催它。想手動推進，切換到上方「悠閒模式」。</p>'
       : '<div class="row"><button class="btn" data-action="advance">讓時光流動（'+PHASES[S.phase].name+' → '+(S.phase<4?PHASES[S.phase+1].name:"明日清晨")+'）</button>'+
         '<button class="btn" data-action="next-day">進入明日</button></div>')+
-    '<p class="hint">實時模式依真實日期走四季與二十四節氣：春櫻、夏螢、秋桂、冬雪。當季植物長得快，雨雪天花畦會自動濕潤。悠閒模式可在上方天文卡預覽其他季節與月相。</p>'+
+    '<p class="hint">實時模式依真實日期走四季與二十四節氣：春櫻、夏螢、秋桂、冬雪。每種植物有適宜節氣，當令長得快、休眠只是慢。雨雪天花畦會自動濕潤。悠閒模式可在上方天文卡預覽其他季節、月相與冬至夜。</p>'+
     '<div class="section-label">存檔</div>'+
     '<div class="row"><button class="btn small" data-action="export">匯出存檔</button>'+
     '<button class="btn small" data-action="import">匯入存檔</button>'+
@@ -2256,7 +2328,7 @@ function collectHTML(){
       '<div class="art" style="'+plantArtStyle(id)+'"></div>'+
       '<div class="nm">'+(found?p.name:"？？？")+'</div>'+
       '<div class="ds">'+(found?esc(p.desc):"霧裡還看不清它的樣子。")+'</div>'+
-      '<div class="src">'+(found?("適種："+p.seasons.join("、")+" · 種子小鋪或庭院採集")
+      '<div class="src">'+(found?("適宜節氣："+termRangeLabel(id)+" · 目前"+plantTermState(id).label+" · 種子小鋪或庭院採集")
         :(p.lockStory?"聽完阿婆第 "+p.lockStory+" 章故事後解鎖":"播種或收成後記入圖鑑"))+'</div></div>';
   }).join("");
   var ware=TEAWARE.map(function(tw,idx){
@@ -2510,7 +2582,7 @@ function guideHTML(){
   }
   return '<p class="guide-lead">歡迎來到山舍茶庭。這裡沒有輸贏，也不用趕進度：種花、調茶、聽客人說話，每天來坐一下下，日子就會自己往前走。下方功能列就是茶庭的各個角落，這份說明隨時都在最右邊，忘了就回來看。</p>'+
     sec("種植 · 六格花畦",
-      "先選一種<b>種子</b>，點空著的花畦播下，再<b>澆水</b>。植物會慢慢長大，成熟後點<b>收成</b>，茶材就進了庫房。當季的植物長得快，雨天花畦會自己濕潤。種子不夠時，可以用寧靜在種子小鋪換，或到庭院邊<b>採集</b>。",
+      "先選一種<b>種子</b>，點空著的花畦播下，再<b>澆水</b>。植物會慢慢長大，成熟後點<b>收成</b>，茶材就進了庫房。每種植物都有適宜的<b>二十四節氣</b>範圍：<b>當令</b>長得快、收成多一份，<b>可種</b>正常生長，<b>休眠</b>期只是長得慢、<b>不枯萎</b>，等節氣到了就醒。種植面板與日誌天文卡都會告訴你今日宜種什麼。雨天花畦會自己濕潤。種子不夠時，可以用寧靜在種子小鋪換，或到庭院邊<b>採集</b>。",
       "garden","去庭院看看")+
     sec("調茶 · 一壺茶的心意",
       "從茶材庫挑最多 <b>3 份茶材</b>放進壺裡，調整<b>水溫</b>，再按調茶。每種茶材有自己的風味——<b>清香、甘甜、溫潤、清涼</b>；水溫也有合適的範圍，清香約 80°C、甘甜約 85°C、溫潤約 90°C、清涼約 75°C，接近了品質就好。調好的茶會放在茶壺架上，等著奉給客人。",
@@ -2573,7 +2645,7 @@ function openTab(tab){
 /* ================= 遊戲動作 ================= */
 function growthGain(plot){
   var p=PLANTS[plot.id], gain=p.grow;
-  if(p.seasons.indexOf(seasonOf(S.day))>=0) gain*=1.45;
+  gain*=plantTermState(plot.id).mult; /* 二十四節氣：當令 1.35、可種 1、休眠 .55 */
   if(S.weather.n==="晴朗") gain*=1.1;
   if(S.weather.n==="細雨") gain*=1.2;
   return gain;
@@ -2603,7 +2675,7 @@ function doForage(){
     var p=PLANTS[id];
     return (!p.lockStory||S.story>=p.lockStory);
   });
-  var seasonal=pool.filter(function(id){return PLANTS[id].seasons.indexOf(season)>=0});
+  var seasonal=pool.filter(function(id){return plantTermState(id).key!=="rest"});
   var pickFrom=(seasonal.length&&Math.random()<.7)?seasonal:pool;
   var id=pickFrom[Math.floor(Math.random()*pickFrom.length)];
   if(Math.random()<.55){ addSeed(id,1); toast("在石階邊發現 <b>"+PLANTS[id].name+"種子</b> ×1。"); }
@@ -2741,7 +2813,12 @@ $("panelBody").addEventListener("click",function(e){
     S.seeds[ui.seedSel]--;
     S.plots[i]={id:ui.seedSel,growth:4,watered:false,plantedAt:Date.now(),lastTickAt:Date.now(),waterBoostUntil:0};
     S.stats.planted++; S.discovered[ui.seedSel]=true;
-    sndWater(); toast("播下了 <b>"+PLANTS[ui.seedSel].name+"</b>，記得澆水。");
+    sndWater();
+    var pst=plantTermState(ui.seedSel);
+    toast("播下了 <b>"+PLANTS[ui.seedSel].name+"</b>，記得澆水。"+
+      (pst.key==="peak"?"正當令（"+termRangeLabel(ui.seedSel)+"），會長得快一些。"
+       :pst.key==="ok"?"適宜 "+termRangeLabel(ui.seedSel)+"，現在可種。"
+       :"現在是它的休眠期（適宜 "+termRangeLabel(ui.seedSel)+"），長得慢，但不枯萎。"));
     renderAll();
   }
   else if(a==="water"){ if(doWater(i)) renderAll(); }
@@ -2753,8 +2830,10 @@ $("panelBody").addEventListener("click",function(e){
   else if(a==="harvest"){
     var plot=S.plots[i]; if(!plot) return;
     var yieldN=2+(Math.random()<.4?1:0);
+    var inTerm=plantTermState(plot.id).key==="peak";
+    if(inTerm) yieldN+=1; /* 當令收成多一份，香氣正好 */
     addInv(plot.id,yieldN); S.stats.harvests++; S.harvestedIds[plot.id]=true;
-    toast("收成 <b>"+PLANTS[plot.id].name+"</b> ×"+yieldN+"，收進茶材庫。");
+    toast("收成 <b>"+PLANTS[plot.id].name+"</b> ×"+yieldN+"，收進茶材庫。"+(inTerm?"當令收成，香氣正好，多了一份。":""));
     log("收成了"+PLANTS[plot.id].name+" ×"+yieldN+"。");
     S.plots[i]=null; sndChime(); checkTeaware(); renderAll();
   }
@@ -2891,7 +2970,7 @@ $("panelBody").addEventListener("click",function(e){
       S.ngPlus=keep.ngPlus; S.timeMode=keep.timeMode; S.sound=keep.sound; S.serenity=keep.serenity;
       S.started=true; normalizeState(); syncRealTime();
       S.journal=[{day:1,text:"二周目。茶庭的燈重新亮起，相冊、圖鑑與茶具都還在。這一次，或許能聽見不一樣的回應，遇見上次錯過的緣分。"}];
-      ui={tab:"fate",seedSel:"shancha",brewSel:[],temp:82,teaSel:null,lastBrew:null,brewing:false,poemTheme:"山舍茶庭",poemStyle:"mist",poemPromptIdx:0,poemDraft:{title:"",body:"",author:""},drawing:false,previewSeason:null,previewMoonAge:null};
+      ui={tab:"fate",seedSel:"shancha",brewSel:[],temp:82,teaSel:null,lastBrew:null,brewing:false,poemTheme:"山舍茶庭",poemStyle:"mist",poemPromptIdx:0,poemDraft:{title:"",body:"",author:""},drawing:false,previewSeason:null,previewMoonAge:null,previewSolstice:false};
       toast("二周目開始。相冊、圖鑑與茶具保留了下來，新的對話正在等你。");
       renderAll();
     });
@@ -2920,6 +2999,7 @@ $("panelBody").addEventListener("click",function(e){
     }catch(err){ toast("這串代碼讀不起來，確認完整貼上再試。"); }
   }
   else if(a==="preview-season"){
+    ui.previewSolstice=false;
     ui.previewSeason=ui.previewSeason===id?null:id;
     toast(ui.previewSeason?("預覽<b>"+id+"季</b>的茶庭。切回實時模式即恢復真實季節。"):"回到真實季節。");
     sndClick(); renderAll();
@@ -2929,8 +3009,14 @@ $("panelBody").addEventListener("click",function(e){
     toast("預覽<b>"+moonPhaseName(ui.previewMoonAge)+"</b>。推進到黃昏或夜晚，就能看見這輪月亮與星空。");
     sndClick(); renderAll();
   }
+  else if(a==="preview-solstice"){
+    ui.previewSolstice=!ui.previewSolstice;
+    if(ui.previewSolstice) ui.previewSeason="冬";
+    toast(ui.previewSolstice?"預覽<b>冬至夜</b>：夜至最長，燈才最亮。茶桌上多了一盞燈，阿婆帶了湯圓。":"回到真實的節氣。");
+    sndClick(); renderAll();
+  }
   else if(a==="preview-clear"){
-    ui.previewSeason=null; ui.previewMoonAge=null;
+    ui.previewSeason=null; ui.previewMoonAge=null; ui.previewSolstice=false;
     toast("回到真實的季節與月相。"); sndClick(); renderAll();
   }
   else if(a==="lat-band"){
@@ -2962,9 +3048,14 @@ $("panelBody").addEventListener("click",function(e){
     setTimeout(function(){
       var pool=OFFICIAL_POEMS.concat(S.poems);
       var poem=pool[Math.floor(Math.random()*pool.length)];
+      var interp=POEM_INTERPRETATIONS[Math.floor(Math.random()*POEM_INTERPRETATIONS.length)];
+      if(astroInfo().solstice){
+        poem=OFFICIAL_POEMS.filter(function(x){return x.id==="off9"})[0];
+        interp="解籤：夜至最長，燈才最亮。你種下的安靜，明天起，一寸一寸回光。";
+      }
       S.dailyDraw={date:todayStr(),day:S.day,
         poem:JSON.parse(JSON.stringify(poem)),
-        interp:POEM_INTERPRETATIONS[Math.floor(Math.random()*POEM_INTERPRETATIONS.length)]};
+        interp:interp};
       ui.drawing=false; ritualDone("talk");
       log("抽了今日籤：「"+poem.title+"」（"+poem.author+"）。"+S.dailyDraw.interp);
       sndChime(); renderAll();
@@ -3034,7 +3125,7 @@ $("panelBody").addEventListener("click",function(e){
   else if(a==="reset"){
     showModal("重新開始？","茶庭會回到第一日的黃昏，阿婆的故事、收藏與寧靜都會清空。這個動作無法復原。",function(){
       S=defaultState(); S.started=true; normalizeState(); syncRealTime();
-      ui={tab:"journal",seedSel:"shancha",brewSel:[],temp:82,teaSel:null,lastBrew:null,brewing:false,poemTheme:"山舍茶庭",poemStyle:"mist",poemPromptIdx:0,poemDraft:{title:"",body:"",author:""},drawing:false,previewSeason:null,previewMoonAge:null};
+      ui={tab:"journal",seedSel:"shancha",brewSel:[],temp:82,teaSel:null,lastBrew:null,brewing:false,poemTheme:"山舍茶庭",poemStyle:"mist",poemPromptIdx:0,poemDraft:{title:"",body:"",author:""},drawing:false,previewSeason:null,previewMoonAge:null,previewSolstice:false};
       toast("新的茶庭，新的黃昏。");
       renderAll();
     });
@@ -4741,7 +4832,7 @@ function drawSeasonal(m,t,astro,darkness){
     });
     ctx.globalAlpha=1;
   }
-  /* 冬：薄雪與梅枝；春初也留一點梅花 */
+  /* 冬：薄雪 */
   if(aWinter>.03){
     var snowA=aWinter*(1-darkness*.35);
     ctx.fillStyle="rgba(240,246,248,"+(.20*snowA)+")";
@@ -4749,38 +4840,6 @@ function drawSeasonal(m,t,astro,darkness){
       var pt=mapPt(m,p[0],p[1]);
       ctx.beginPath(); ctx.ellipse(pt.x,pt.y,p[2]*m.dw,p[3]*m.dh,0,0,Math.PI*2); ctx.fill();
     });
-  }
-  var plumA=Math.max(aWinter,aSpring*.65);
-  if(plumA>.03){
-    ctx.save(); ctx.globalAlpha=plumA;
-    ctx.strokeStyle="rgba(62,44,36,.76)"; ctx.lineCap="round";
-    var branches=[
-      [[1.02,.02],[.94,.07],[.885,.145]],
-      [[.955,.055],[.915,.115],[.905,.185]],
-      [[.93,.085],[.865,.105],[.825,.165]]
-    ];
-    branches.forEach(function(br,bi){
-      ctx.lineWidth=Math.max(1.4,(3.1-bi*.7)*m.scale);
-      ctx.beginPath();
-      var p0=mapPt(m,br[0][0],br[0][1]),p1=mapPt(m,br[1][0],br[1][1]),p2=mapPt(m,br[2][0],br[2][1]);
-      ctx.moveTo(p0.x,p0.y); ctx.quadraticCurveTo(p1.x,p1.y,p2.x,p2.y); ctx.stroke();
-      for(var i=0;i<13;i++){
-        var tt=i/12, seed=bi*19+i*5;
-        var bx=lerp(lerp(br[0][0],br[1][0],tt),lerp(br[1][0],br[2][0],tt),tt)+(seededRand(seed)-.5)*.018;
-        var by=lerp(lerp(br[0][1],br[1][1],tt),lerp(br[1][1],br[2][1],tt),tt)+(seededRand(seed+1)-.5)*.018;
-        var pt=mapPt(m,bx,by), s=Math.max(2.6,5.4*m.scale);
-        ctx.fillStyle=i%3?"#f3c3d2":"#e79fb8";
-        for(var k=0;k<5;k++){
-          var ang=k/5*Math.PI*2+seed;
-          ctx.beginPath();
-          ctx.arc(pt.x+Math.cos(ang)*s*.48,pt.y+Math.sin(ang)*s*.48,s*.42,0,Math.PI*2);
-          ctx.fill();
-        }
-        ctx.fillStyle="#f6e3a1";
-        ctx.beginPath(); ctx.arc(pt.x,pt.y,s*.22,0,Math.PI*2); ctx.fill();
-      }
-    });
-    ctx.restore();
   }
   drawGrass(m,t);
 }
@@ -4903,6 +4962,14 @@ function drawScene(now){
     drawGlow(warmGlowSprite,pt.x+sway,pt.y,R,R,.40*glow*flick);
     drawGlow(warmGlowSprite,pt.x+sway,pt.y,R*.42,R*.42,.34*glow*flick);
   });
+  /* 冬至夜：茶桌上多一盞不常亮的暖燈（湯圓配茶的那一盞） */
+  if(astro.solstice){
+    var solPt=mapPt(m,.330,.735);
+    var solFlick=.92+Math.sin(t*5.1)*.05+Math.sin(t*9.7)*.03;
+    var solR=165*m.scale*(0.94+0.06*solFlick);
+    drawGlow(warmGlowSprite,solPt.x,solPt.y,solR,solR,.34*Math.max(glow,.35)*solFlick);
+    drawGlow(warmGlowSprite,solPt.x,solPt.y,solR*.38,solR*.38,.42*Math.max(glow,.35)*solFlick);
+  }
   /* 冬夜屋內暖爐光 */
   if(seasonAlpha["冬"]>.03&&darkness>.3){
     var stovePt=mapPt(m,.185,.405);
@@ -4919,7 +4986,7 @@ function drawScene(now){
   mistBandImg(m,.50,.20*mistBase,t,-.0032*mistSpeed);
   mistBandImg(m,.655,.16*mistBase,t,.0026*mistSpeed);
 
-  /* 季節層（荷葉、雪、梅枝、草） */
+  /* 季節層（荷葉、雪、草） */
   drawSeasonal(m,t,astro,darkness);
 
   /* 池塘：燈影、月影、星影與漣漪 */
