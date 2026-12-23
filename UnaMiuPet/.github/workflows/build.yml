@@ -1,0 +1,140 @@
+# 星空桌面寵物 StarryDesktopPet — Windows + Mac 免安裝 zip 建置
+#
+# 前提：本 workflow 假設 app/ 資料夾就是 GitHub repo 的根目錄
+# （package.json、src/、src-tauri/、README.md 都在 repo 根目錄）。
+# GitHub 只會執行 repo 根目錄 .github/workflows/ 下的 workflow；
+# 若 app/ 是放在較大 repo 的子資料夾，請把 .github 移到 repo 根目錄，
+# 並在每個 run 步驟加上 working-directory 指向該子資料夾、修正產物路徑。
+#
+# 簽章為可選：未設定任何 secrets 時，照常產出未簽章版（見 README 說明）。
+name: Build StarryDesktopPet (Windows + Mac)
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+# 最小權限：只需要讀原始碼
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            label: windows
+          - os: macos-latest
+            label: macos
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install Tauri CLI
+        run: npm install
+
+      # ---- 可選 macOS 簽章＋公證（有設定 secrets 才啟用）----
+      # 需要的 secrets：APPLE_CERTIFICATE（.p12 的 base64）、
+      # APPLE_CERTIFICATE_PASSWORD、APPLE_SIGNING_IDENTITY，
+      # 公證另需 APPLE_ID、APPLE_PASSWORD（app 專用密碼）、APPLE_TEAM_ID。
+      # Tauri CLI 會自動讀取這些環境變數；未設定時產出未簽章 app，
+      # 首次開啟需依 README 用右鍵「打開」繞過 Gatekeeper 提示。
+      - name: Enable macOS signing if secrets exist
+        if: matrix.label == 'macos'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "$APPLE_CERTIFICATE" ]; then
+            for v in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+              echo "$v=${!v}" >> "$GITHUB_ENV"
+            done
+            echo "macOS signing + notarization enabled"
+          else
+            echo "No Apple signing secrets; building unsigned app"
+          fi
+
+      # Windows：--no-bundle 只產可攜式 exe，不做安裝程式
+      - name: Build (Windows portable exe)
+        if: matrix.label == 'windows'
+        run: npx tauri build --no-bundle
+      # macOS：只產 .app，不做 dmg
+      - name: Build (macOS app)
+        if: matrix.label == 'macos'
+        run: npx tauri build --bundles app
+
+      # ---- 可選 Windows 簽章（有設定 secrets 才啟用）----
+      # 需要的 secrets：WINDOWS_CERT_PFX_BASE64（.pfx 的 base64）、
+      # WINDOWS_CERT_PASSWORD。可選 repo variable WINDOWS_TIMESTAMP_URL
+      # 填時間戳伺服器位址（RFC 3161），有填才加 /tr 參數。
+      # 未設定時 exe 維持未簽章，首次開啟可能跳 SmartScreen（見 README）。
+      - name: Sign Windows exe if certificate secret exists
+        if: matrix.label == 'windows'
+        shell: pwsh
+        env:
+          WINDOWS_CERT_PFX_BASE64: ${{ secrets.WINDOWS_CERT_PFX_BASE64 }}
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+          WINDOWS_TIMESTAMP_URL: ${{ vars.WINDOWS_TIMESTAMP_URL }}
+        run: |
+          if (-not $env:WINDOWS_CERT_PFX_BASE64) {
+            Write-Host "No Windows signing secret; exe stays unsigned"
+            exit 0
+          }
+          $exe = "src-tauri/target/release/StarryDesktopPet.exe"
+          if (-not (Test-Path $exe)) { $exe = "src-tauri/target/release/desktop-pet.exe" }
+          $pfx = Join-Path $env:RUNNER_TEMP "cert.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERT_PFX_BASE64))
+          $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          $args = @("sign", "/f", $pfx, "/p", $env:WINDOWS_CERT_PASSWORD, "/fd", "SHA256")
+          if ($env:WINDOWS_TIMESTAMP_URL) {
+            $args += @("/tr", $env:WINDOWS_TIMESTAMP_URL, "/td", "SHA256")
+          }
+          $args += $exe
+          & $signtool.FullName @args
+          if ($LASTEXITCODE -ne 0) { throw "signtool failed with exit code $LASTEXITCODE" }
+          Remove-Item $pfx -Force
+
+      - name: Package Windows zip + checksum
+        if: matrix.label == 'windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $exe = "src-tauri/target/release/StarryDesktopPet.exe"
+          if (-not (Test-Path $exe)) { $exe = "src-tauri/target/release/desktop-pet.exe" }
+          Copy-Item $exe dist/StarryDesktopPet.exe
+          Copy-Item README.md dist/
+          Compress-Archive -Path dist/* -DestinationPath StarryDesktopPet-windows.zip -Force
+          $exeHash = (Get-FileHash dist/StarryDesktopPet.exe -Algorithm SHA256).Hash.ToLower()
+          $zipHash = (Get-FileHash StarryDesktopPet-windows.zip -Algorithm SHA256).Hash.ToLower()
+          "$exeHash  StarryDesktopPet.exe" | Out-File SHA256SUMS.txt -Encoding ascii
+          "$zipHash  StarryDesktopPet-windows.zip" | Out-File SHA256SUMS.txt -Encoding ascii -Append
+          Get-Content SHA256SUMS.txt
+
+      - name: Package macOS zip + checksum
+        if: matrix.label == 'macos'
+        run: |
+          mkdir -p dist
+          cp -R "src-tauri/target/release/bundle/macos/StarryDesktopPet.app" dist/
+          cp README.md dist/
+          cd dist && zip -r ../StarryDesktopPet-macos.zip . && cd ..
+          shasum -a 256 StarryDesktopPet-macos.zip > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StarryDesktopPet-${{ matrix.label }}
+          path: |
+            StarryDesktopPet-${{ matrix.label }}.zip
+            SHA256SUMS.txt
+          if-no-files-found: error

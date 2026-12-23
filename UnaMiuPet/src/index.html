@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>桌面寵物</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- 透明寵物窗：舞台本身透明，只有寵物與魔法特效 -->
+  <main id="stage" aria-label="桌面寵物舞台">
+    <div id="fx" aria-hidden="true"></div>
+    <div id="pets"></div>
+    <div id="peek-edge" aria-hidden="true"></div>
+    <div id="timer-chip" hidden></div>
+  </main>
+
+  <!-- 右鍵選單 -->
+  <nav id="menu" hidden aria-label="寵物選單">
+    <button data-act="panel">主控面板</button>
+    <button data-act="cheer">搖旗打氣</button>
+    <button data-act="peek">邊緣探頭</button>
+    <button data-act="random">換一隻陪我</button>
+    <button data-act="pomodoro">番茄鐘</button>
+    <button data-act="dnd">專注勿擾</button>
+    <button data-act="hide">先躲起來</button>
+  </nav>
+
+  <script src="roster.js"></script>
+  <script src="settings.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>

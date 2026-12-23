@@ -1,0 +1,159 @@
+/* 桌面寵物窗 — 深藍星空玻璃質感；舞台透明，只留寵物與魔法 */
+:root{
+  --accent:#7fd4ff; --accent2:#b79cff; --accessory:#ffd98a;
+  --pet-size:180px; --pet-opacity:1;
+  --glass:rgba(16,26,64,.72); --glass-line:rgba(160,200,255,.35);
+  --ink:#eaf2ff; --ink-dim:#a9bce0;
+}
+*{box-sizing:border-box; -webkit-user-select:none; user-select:none}
+html,body{margin:0;height:100%;background:transparent;overflow:hidden;
+  font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;color:var(--ink)}
+/* 瀏覽器預覽（?preview=1）才鋪星空底，正式透明窗不鋪 */
+body.preview{background:
+  radial-gradient(1100px 620px at 78% -10%,rgba(90,120,255,.35),transparent 60%),
+  radial-gradient(800px 520px at 8% 108%,rgba(70,190,255,.22),transparent 60%),
+  linear-gradient(160deg,#070d26 0%,#0a1230 52%,#0d1a42 100%)}
+body.preview::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.8;
+  background-image:
+    radial-gradient(1.6px 1.6px at 12% 22%,#fff,transparent 60%),
+    radial-gradient(1.2px 1.2px at 34% 68%,#cfe6ff,transparent 60%),
+    radial-gradient(2px 2px at 58% 14%,#fff,transparent 60%),
+    radial-gradient(1.2px 1.2px at 76% 44%,#ffe9b8,transparent 60%),
+    radial-gradient(1.5px 1.5px at 88% 78%,#fff,transparent 60%),
+    radial-gradient(1.1px 1.1px at 45% 88%,#cfe6ff,transparent 60%),
+    radial-gradient(1.3px 1.3px at 24% 42%,#fff,transparent 60%),
+    radial-gradient(1.1px 1.1px at 66% 82%,#fff,transparent 60%)}
+
+#stage{position:fixed;inset:0}
+#pets{position:absolute;inset:0}
+#fx{position:absolute;inset:0;pointer-events:none;overflow:visible}
+
+/* ---------- 寵物本體 ---------- */
+.pet{position:absolute;width:var(--pet-size);height:var(--pet-size);
+  opacity:var(--pet-opacity);cursor:grab;touch-action:none;
+  transition:left .45s cubic-bezier(.22,1.2,.36,1),top .45s cubic-bezier(.22,1.2,.36,1)}
+.pet.dragging{cursor:grabbing;transition:none;z-index:30}
+.pet .bob{position:absolute;inset:0;animation:breathe 3.6s ease-in-out infinite;transform-origin:50% 88%}
+.pet:nth-child(2n) .bob{animation-duration:4.3s;animation-delay:-1.4s}
+.pet:nth-child(3n) .bob{animation-duration:3.1s;animation-delay:-.7s}
+@keyframes breathe{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-7px) scale(1.012,.988)}}
+.pet img,.pet .orb{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;
+  filter:drop-shadow(0 14px 22px rgba(4,10,40,.45));pointer-events:none;-webkit-user-drag:none}
+/* 素材缺失時的玻璃球佔位（預覽用，正式素材到位自動取代） */
+.pet .orb{display:grid;place-items:center;border-radius:50%;
+  background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.85),rgba(255,255,255,.12) 34%,transparent 55%),
+    radial-gradient(circle at 50% 62%,var(--orb-a,#7fd4ff),var(--orb-b,#3355cc) 78%);
+  box-shadow:inset 0 -18px 34px rgba(6,14,60,.45),inset 0 10px 22px rgba(255,255,255,.35),
+    0 18px 30px rgba(4,10,40,.5);color:#fff;font-size:calc(var(--pet-size)*.3);font-weight:700;
+  text-shadow:0 2px 10px rgba(10,20,70,.55)}
+.pet .shadow{position:absolute;left:18%;right:18%;bottom:-4%;height:9%;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(3,8,34,.5),transparent 70%);filter:blur(3px)}
+.pet.jumping .bob{animation:jump .62s cubic-bezier(.3,1.6,.4,1) 3}
+@keyframes jump{0%,100%{transform:translateY(0)}38%{transform:translateY(-34px) scale(.97,1.04)}62%{transform:translateY(2px) scale(1.05,.94)}}
+.pet.squish .bob{animation:squish .5s ease}
+@keyframes squish{30%{transform:scale(1.09,.88)}60%{transform:scale(.95,1.07)}}
+
+/* 出場：各分類專屬進場（只在出場那一刻） */
+.pet.enter .bob{animation:enter-rise .9s cubic-bezier(.2,1.35,.35,1)}
+.pet.enter[data-cat="bird"] .bob,.pet.enter[data-cat="spirit"] .bob{animation:enter-flutter 1s ease}
+.pet.enter[data-cat="cat"] .bob,.pet.enter[data-cat="forest"] .bob{animation:enter-stretch .95s ease}
+.pet.enter[data-cat="dog"] .bob{animation:enter-bounce .9s cubic-bezier(.3,1.6,.4,1)}
+.pet.enter[data-cat="zodiac"] .bob,.pet.enter[data-cat="festival"] .bob{animation:enter-spin 1s ease}
+@keyframes enter-rise{0%{transform:translateY(46px) scale(.7);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes enter-flutter{0%{transform:translate(38px,-52px) rotate(9deg);opacity:0}55%{transform:translate(-8px,6px) rotate(-5deg);opacity:1}100%{transform:none}}
+@keyframes enter-stretch{0%{transform:scale(.72,1.18);opacity:0}55%{transform:scale(1.14,.82);opacity:1}100%{transform:none}}
+@keyframes enter-bounce{0%{transform:translateY(-64px);opacity:0}55%{transform:translateY(6px) scale(1.08,.9);opacity:1}78%{transform:translateY(-14px)}100%{transform:none}}
+@keyframes enter-spin{0%{transform:rotate(-16deg) scale(.6);opacity:0}100%{transform:none;opacity:1}}
+
+/* ---------- 全息光環（只在切換表情/出場/打氣時亮起） ---------- */
+.pet .aura{position:absolute;inset:-13%;border-radius:50%;opacity:0;pointer-events:none;
+  background:conic-gradient(from 0deg,transparent 0 12%,var(--accent) 20%,transparent 30% 46%,
+    var(--accent2) 56%,transparent 66% 82%,var(--accessory) 92%,transparent 100%);
+  -webkit-mask:radial-gradient(circle,transparent 58%,#000 66%,transparent 76%);
+          mask:radial-gradient(circle,transparent 58%,#000 66%,transparent 76%);
+  filter:blur(1px) saturate(1.3)}
+.pet.magic .aura{animation:aura-pulse 1.15s ease-out}
+@keyframes aura-pulse{0%{opacity:0;transform:rotate(-24deg) scale(.82)}
+  32%{opacity:.95}100%{opacity:0;transform:rotate(38deg) scale(1.12)}}
+.spark{position:absolute;width:7px;height:7px;pointer-events:none;border-radius:2px;
+  background:linear-gradient(135deg,#fff,var(--accent));
+  clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%);
+  animation:spark-fly 1.05s ease-out forwards;filter:drop-shadow(0 0 6px var(--accent))}
+@keyframes spark-fly{0%{transform:translate(0,0) scale(.4) rotate(0);opacity:0}
+  18%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.15) rotate(160deg);opacity:0}}
+
+/* ---------- 搖旗打氣 ---------- */
+.pet .flag{position:absolute;right:-6%;top:6%;width:44%;height:52%;opacity:0;pointer-events:none;
+  transform-origin:12% 92%}
+.pet.cheering .flag{opacity:1;animation:flag-wave .46s ease-in-out 6 alternate}
+.pet .flag .pole{position:absolute;left:8%;bottom:0;width:5px;height:100%;border-radius:3px;
+  background:linear-gradient(#e8eefc,#93a7d8)}
+.pet .flag .cloth{position:absolute;left:calc(8% + 5px);top:2%;width:82%;height:46%;
+  background:linear-gradient(120deg,var(--accessory),#ff9d7a 70%,#ff7aa8);
+  clip-path:polygon(0 0,100% 16%,84% 50%,100% 84%,0 100%);
+  box-shadow:0 4px 14px rgba(255,150,110,.45)}
+@keyframes flag-wave{from{transform:rotate(-13deg)}to{transform:rotate(17deg)}}
+
+/* ---------- 吊牌 / 全息名牌 ---------- */
+.pet .tag{position:absolute;left:50%;bottom:-9%;transform:translateX(-50%);white-space:nowrap;
+  padding:.28em .85em;border-radius:999px;font-size:13px;letter-spacing:.06em;color:var(--ink);
+  background:linear-gradient(160deg,rgba(120,170,255,.28),rgba(40,60,140,.42));
+  border:1px solid var(--glass-line);backdrop-filter:blur(8px);
+  box-shadow:0 6px 18px rgba(4,10,44,.4),inset 0 1px 0 rgba(255,255,255,.35)}
+.pet .tag.blank{min-width:3.4em;min-height:1.55em}
+.pet .tag.hologram{opacity:0;transform:translateX(-50%) translateY(6px) scale(.92);
+  transition:opacity .35s ease,transform .35s ease;
+  background:linear-gradient(120deg,rgba(127,212,255,.16),rgba(183,156,255,.24),rgba(127,212,255,.16));
+  background-size:220% 100%;border-color:rgba(160,220,255,.55);
+  text-shadow:0 0 10px rgba(140,220,255,.9);box-shadow:0 0 22px rgba(110,190,255,.35)}
+.pet .tag.hologram.show{opacity:1;transform:translateX(-50%) translateY(0) scale(1);
+  animation:holo-shimmer 2.6s linear infinite}
+@keyframes holo-shimmer{to{background-position:220% 0}}
+
+/* ---------- 對話泡泡（顏文字台詞） ---------- */
+.pet .bubble{position:absolute;left:50%;bottom:104%;transform:translateX(-50%) translateY(8px) scale(.94);
+  max-width:230px;width:max-content;padding:.55em .9em;border-radius:16px 16px 16px 5px;
+  font-size:14.5px;line-height:1.45;color:var(--ink);opacity:0;pointer-events:none;
+  background:linear-gradient(160deg,rgba(38,58,128,.82),rgba(14,24,64,.86));
+  border:1px solid var(--glass-line);backdrop-filter:blur(10px);
+  box-shadow:0 12px 28px rgba(3,8,38,.5),inset 0 1px 0 rgba(255,255,255,.28);
+  transition:opacity .3s ease,transform .3s cubic-bezier(.2,1.4,.4,1)}
+.pet .bubble.show{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+
+/* ---------- 邊緣探頭：躲左邊、只探頭、小手扒邊 ---------- */
+#peek-edge{position:fixed;left:0;top:0;bottom:0;width:3px;opacity:0;pointer-events:none;
+  background:linear-gradient(180deg,transparent,var(--accent),var(--accent2),transparent);
+  box-shadow:0 0 16px var(--accent);transition:opacity .4s}
+body.peeking #peek-edge{opacity:.75}
+.pet.peek{transition:left .55s cubic-bezier(.25,1.25,.4,1),top .55s ease;z-index:25}
+.pet.peek .bob{animation:peek-bob 2.8s ease-in-out infinite}
+@keyframes peek-bob{0%,100%{transform:translateX(0) rotate(-2deg)}50%{transform:translateX(5px) rotate(2.5deg)}}
+.pet .hands{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .3s}
+.pet.peek .hands{opacity:1}
+.pet .hands i{position:absolute;left:calc(var(--peek-x,46%) - 9px);width:19px;height:26px;border-radius:10px 10px 12px 12px;
+  background:radial-gradient(circle at 40% 28%,#fff8ee,#ffd9c2 70%,#f2b894);
+  box-shadow:0 3px 8px rgba(60,30,20,.35),inset 0 -4px 6px rgba(200,130,90,.4)}
+.pet .hands i::after{content:"";position:absolute;inset:3px 4px auto;height:8px;border-radius:6px;
+  background:repeating-linear-gradient(90deg,rgba(190,120,85,.55) 0 2px,transparent 2px 6px)}
+.pet .hands i:first-child{top:34%}.pet .hands i:last-child{top:56%}
+.pet.peek .bubble{left:118%} /* 探頭時泡泡往畫面內移，不被左邊切掉 */
+
+/* ---------- 番茄鐘小牌 / 右鍵選單 ---------- */
+#timer-chip{position:fixed;right:16px;top:14px;padding:.45em 1em;border-radius:999px;
+  font-size:14px;letter-spacing:.08em;color:var(--ink);background:var(--glass);
+  border:1px solid var(--glass-line);backdrop-filter:blur(10px);
+  box-shadow:0 10px 24px rgba(3,8,38,.45)}
+#timer-chip.break{border-color:rgba(160,255,205,.5)}
+#menu{position:fixed;z-index:60;min-width:172px;padding:7px;border-radius:16px;
+  background:linear-gradient(165deg,rgba(30,48,110,.9),rgba(10,18,52,.94));
+  border:1px solid var(--glass-line);backdrop-filter:blur(14px);
+  box-shadow:0 22px 48px rgba(2,6,32,.6),inset 0 1px 0 rgba(255,255,255,.25)}
+#menu button{display:flex;width:100%;align-items:center;gap:.6em;padding:.55em .8em;border:0;
+  border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:14px;
+  text-align:left;cursor:pointer}
+#menu button:hover{background:linear-gradient(90deg,rgba(127,212,255,.22),rgba(183,156,255,.22))}
+#menu button.on{color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.pet .bob{animation:none}}
+.pet .orb[hidden]{display:none}
+/* 額外畫的小手只給幽靈；其他動物用圖裡自己的手 */
+.pet:not([data-id="fest02-ghost"]) .hands{display:none}

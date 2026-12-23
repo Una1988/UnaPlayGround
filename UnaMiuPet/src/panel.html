@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>桌面寵物 — 主控面板</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<header class="top">
+  <div class="hero-pet" id="hero-pet" aria-hidden="true"></div>
+  <div class="top-text">
+    <h1>桌面寵物</h1>
+    <p id="hero-line">今天想讓誰陪你？</p>
+  </div>
+</header>
+
+<nav class="nav" id="nav" role="tablist" aria-label="面板分頁">
+  <button data-page="pick" class="on">選角</button>
+  <button data-page="today">今日</button>
+  <button data-page="look">外觀</button>
+  <button data-page="care">陪伴</button>
+</nav>
+
+<main class="pages">
+  <!-- 選角：只有寵物清單會在框內捲動，其餘固定 -->
+  <section class="page page-pick on" id="page-pick">
+    <div class="seg" id="mode-seg" role="tablist" aria-label="登場模式">
+      <button data-mode="solo">單獨</button>
+      <button data-mode="group">群體</button>
+      <button data-mode="random">隨機群體</button>
+    </div>
+    <p class="hint" id="mode-hint"></p>
+    <div class="opts" id="group-opts">
+      <label class="field wide">群體個性
+        <select id="group-personality">
+          <option value="main-only">只有主角說話（預設）</option>
+          <option value="all">全員都有個性</option>
+        </select>
+      </label>
+      <label class="field" id="random-count-wrap">隨機隻數
+        <input id="random-count" type="number" min="2" max="12" step="1">
+      </label>
+      <button id="btn-reshuffle">重新隨機</button>
+    </div>
+    <nav id="tabs" class="cats" aria-label="分類頁籤"></nav>
+    <div id="grid" class="grid"></div>
+  </section>
+
+  <section class="page" id="page-today">
+    <div class="card" aria-label="今日心情">
+      <h2>今日心情選寵</h2>
+      <p class="hint">選一個今天的心情，牠會幫你挑出最適合的夥伴。</p>
+      <div id="moods" class="chips mood-grid"></div>
+    </div>
+    <div class="card" aria-label="節日與星座">
+      <h2>節日與星座</h2>
+      <div class="toggles">
+        <label class="toggle"><input id="auto-festival" type="checkbox"> 節日自動登場</label>
+        <label class="toggle"><input id="auto-birthday" type="checkbox"> 生日星座慶生</label>
+      </div>
+      <label class="field">我的生日（只存本機）
+        <input id="birthday" type="text" inputmode="numeric" placeholder="MM-DD，例 04-25" maxlength="5">
+      </label>
+      <div class="row"><span id="zodiac-label" class="pill"></span></div>
+      <p class="hint" id="festival-hint"></p>
+    </div>
+  </section>
+
+  <section class="page" id="page-look">
+    <div class="card" aria-label="吊牌">
+      <h2>吊牌</h2>
+      <div class="chips four" id="tag-modes">
+        <button data-tag="none">無吊牌</button>
+        <button data-tag="blank">空白吊牌</button>
+        <button data-tag="custom">自訂名字</button>
+        <button data-tag="hologram">全息名牌</button>
+      </div>
+      <label class="field">名字
+        <input id="custom-name" type="text" maxlength="16" placeholder="幫牠取個名字（留空用本名）">
+      </label>
+    </div>
+    <div class="card" aria-label="配色">
+      <h2>配色</h2>
+      <div class="swatches">
+        <label class="sw">面板主題色 <input id="theme-accent" type="color"></label>
+        <label class="sw">輔色 <input id="theme-accent2" type="color"></label>
+        <label class="sw">配件色 <input id="pet-accessory" type="color"></label>
+      </div>
+      <label class="slider">寵物色相 <input id="pet-hue" type="range" min="-180" max="180" step="1"><span id="hue-val"></span></label>
+      <label class="slider">飽和度 <input id="pet-sat" type="range" min="0" max="200" step="1"><span id="sat-val"></span></label>
+      <div class="inline">
+        <input id="scheme-name" type="text" maxlength="14" placeholder="配色方案名稱">
+        <button id="btn-save-scheme">存方案</button>
+      </div>
+      <div id="schemes" class="chips"></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-care">
+    <div class="card" aria-label="陪伴設定">
+      <h2>陪伴設定</h2>
+      <label class="slider">大小 <input id="size" type="range" min="80" max="420" step="4"><span id="size-val"></span></label>
+      <label class="slider">透明度 <input id="opacity" type="range" min="25" max="100" step="1"><span id="opacity-val"></span></label>
+      <div class="toggles">
+        <label class="toggle"><input id="click-through" type="checkbox"> 滑鼠穿透</label>
+        <label class="toggle"><input id="focus-dnd" type="checkbox"> 專注勿擾</label>
+        <label class="toggle"><input id="speech" type="checkbox"> 說話泡泡</label>
+        <label class="toggle"><input id="peek-enabled" type="checkbox"> 邊緣探頭</label>
+        <label class="toggle"><input id="roam-on" type="checkbox"> 全螢幕自由活動</label>
+        <label class="toggle"><input id="wander-on" type="checkbox"> 自己走動</label>
+      </div>
+      <div class="pair">
+        <label class="field">番茄鐘專注（分） <input id="pomo-min" type="number" min="1" max="180"></label>
+        <label class="field">休息（分） <input id="pomo-break" type="number" min="1" max="60"></label>
+      </div>
+      <div class="pair">
+        <label class="toggle"><input id="water-on" type="checkbox"> 喝水提醒</label>
+        <label class="field unit">每 <input id="water-min" type="number" min="5" max="240"> 分鐘</label>
+      </div>
+    </div>
+    <div class="card" aria-label="版本">
+      <h2>版本</h2>
+      <p class="hint" id="ver-now">目前版本讀取中…</p>
+      <p class="hint" id="ver-new" hidden></p>
+      <button id="btn-copy-update" hidden>複製下載連結</button>
+    </div>
+    <p class="note">生日與設定只存在這台電腦・只有開面板時會查一次版本號，不傳送任何個人資料</p>
+  </section>
+</main>
+
+<footer class="dock">
+  <button id="btn-cheer" class="primary">搖旗打氣</button>
+  <button id="btn-peek">邊緣探頭</button>
+  <button id="btn-random">隨機換一隻</button>
+  <button id="btn-pomo">番茄鐘</button>
+</footer>
+
+<script src="roster.js"></script>
+<script src="settings.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>

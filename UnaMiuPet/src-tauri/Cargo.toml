@@ -1,0 +1,24 @@
+[package]
+name = "desktop-pet"
+version = "1.0.0"
+description = "StarryDesktopPet - portable offline desktop companions (95 characters, 12 expressions)"
+authors = ["Mei-Ting"]
+edition = "2021"
+
+[lib]
+name = "desktop_pet_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# tray-icon：系統匣／選單列圖示
+# macos-private-api：macOS 透明視窗需要（不上 Mac App Store，可攜式 app 無此限制）
+tauri = { version = "2", features = ["tray-icon", "macos-private-api"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# 不使用任何 packer / obfuscator；release 保留一般最佳化，降低防毒誤判
+[profile.release]
+strip = false

@@ -1,0 +1,72 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "app": {
+    "macOSPrivateApi": true,
+    "security": {
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'"
+    },
+    "windows": [
+      {
+        "alwaysOnTop": true,
+        "decorations": false,
+        "height": 540,
+        "label": "main",
+        "resizable": false,
+        "shadow": false,
+        "skipTaskbar": true,
+        "title": "星空桌面寵物",
+        "transparent": true,
+        "url": "index.html",
+        "visible": true,
+        "width": 760
+      },
+      {
+        "alwaysOnTop": false,
+        "center": true,
+        "decorations": true,
+        "height": 720,
+        "label": "panel",
+        "minHeight": 600,
+        "minWidth": 460,
+        "resizable": true,
+        "skipTaskbar": false,
+        "theme": "Dark",
+        "title": "星空桌面寵物 — 主控面板",
+        "transparent": false,
+        "url": "panel.html",
+        "visible": false,
+        "width": 560
+      }
+    ],
+    "withGlobalTauri": true
+  },
+  "build": {
+    "frontendDist": "../src"
+  },
+  "bundle": {
+    "active": true,
+    "category": "Entertainment",
+    "copyright": "Copyright © 2026 UnaCai",
+    "icon": [
+      "icons/icon.png",
+      "icons/icon.ico",
+      "icons/icon.icns"
+    ],
+    "longDescription": "StarryDesktopPet - portable, offline desktop companions: 95 characters with 12 expressions each, personalities, focus timer and gentle reminders. Minimal network use (version check only), no account, no autostart.",
+    "macOS": {
+      "minimumSystemVersion": "10.13"
+    },
+    "publisher": "UnaCai",
+    "shortDescription": "Starry desktop pet companions",
+    "targets": "all",
+    "windows": {
+      "webviewInstallMode": {
+        "type": "embedBootstrapper"
+      }
+    }
+  },
+  "identifier": "com.unacai.starry-desktop-pet",
+  "mainBinaryName": "StarryDesktopPet",
+  "productName": "StarryDesktopPet",
+  "version": "1.0.0"
+}

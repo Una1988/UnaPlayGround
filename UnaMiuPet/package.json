@@ -1,0 +1,16 @@
+{
+  "author": "Mei-Ting",
+  "description": "星空桌面寵物 StarryDesktopPet — 95 隻夥伴、12 種表情，免安裝、完全離線、Windows 與 Mac",
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  },
+  "license": "UNLICENSED",
+  "name": "desktop-pet",
+  "private": true,
+  "scripts": {
+    "build": "tauri build",
+    "dev": "tauri dev",
+    "tauri": "tauri"
+  },
+  "version": "1.0.0"
+}
