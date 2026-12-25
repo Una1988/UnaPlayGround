@@ -1,0 +1,52 @@
+/* 排版修正：放在 style.css 之後載入。關卡多的時候（.dense）改成 6 欄 x 3 列，標題可換行。 */
+
+/* ── 選關畫面 ── */
+.screen .levels.dense {
+  display: grid !important;
+  grid-template-columns: repeat(6, 1fr) !important;
+  grid-auto-rows: 248px !important;
+  gap: 24px 22px !important;
+  width: auto !important; max-width: none !important;
+  margin: 0 !important;
+  padding: 40px 76px 30px !important;
+  box-sizing: border-box !important;
+  align-content: start !important;
+  max-height: 900px; overflow-y: auto; overflow-x: visible;
+}
+.screen .levels.dense .card.lvl {
+  position: relative !important;
+  width: auto !important; min-width: 0 !important;
+  height: auto !important; min-height: 0 !important;
+  margin: 0 !important;
+  padding: 44px 10px 12px !important;
+  box-sizing: border-box !important;
+  display: flex !important; flex-direction: column !important;
+  align-items: center !important; justify-content: space-between !important;
+}
+.screen .levels.dense .lvl-no {
+  position: absolute !important; top: 12px !important; left: 14px !important; right: auto !important; bottom: auto !important;
+  margin: 0 !important; padding: 0 !important; transform: none !important;
+  width: 42px !important; height: 42px !important; box-sizing: border-box !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  font-size: 22px !important; line-height: 1 !important; letter-spacing: 0 !important; text-indent: 0 !important;
+}
+.screen .levels.dense .lvl-title {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  width: 100%; margin: 0 !important; padding: 0 4px; box-sizing: border-box;
+  font-size: 32px !important; line-height: 1.25 !important;
+  text-align: center; white-space: normal !important; word-break: keep-all; overflow-wrap: anywhere;
+}
+.screen .levels.dense .stars { margin: 0 !important; white-space: nowrap; }
+.screen .levels.dense .stars .st { font-size: 36px !important; }
+.screen .levels.dense .lock { right: 10px; top: 8px; font-size: 30px; }
+
+/* ── 首頁標題：改成乾淨的描邊，不要疊影 ── */
+.home .logo {
+  color: #ff7a59 !important;
+  text-shadow: 0 8px 0 #3a2a21 !important;
+  -webkit-text-stroke: 6px #3a2a21;
+  paint-order: stroke fill;
+  letter-spacing: 8px;
+  margin-bottom: 8px !important;
+}
+.home .tagline { margin-top: 18px !important; letter-spacing: 3px; }
