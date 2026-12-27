@@ -1,7 +1,7 @@
 /* 桌面寵物 — 共用設定與純邏輯（寵物窗 / 主控面板 / node 測試共用）
  * 全離線、無外部資源。設定存 localStorage，key 固定 desktop-pet-settings-v1，
  * 兩窗以 storage 事件同步。生日只存本機，永不外送。
- * 素材約定：window.ROSTER = [{id,name,category}]（95 隻），
+ * 素材約定：window.ROSTER = [{id,name,category}]（105 隻），
  * 圖片 assets/pets/<id>/<expr>.webp。
  */
 (function (global) {
@@ -18,7 +18,7 @@
     { key: 'cat',      label: '貓',     hint: '絨毛優雅' },
     { key: 'dog',      label: '狗',     hint: '絨毛活潑' },
     { key: 'forest',   label: '森林',   hint: '絨毛療癒' },
-    { key: 'other',    label: '其他',   hint: '雲・星・珍奶・蘿蔔' },
+    { key: 'other',    label: '其他',   hint: '雲・星・珍奶・蘿蔔・史萊姆' },
     { key: 'spirit',   label: '原創精靈', hint: '致敬原創' },
     { key: 'festival', label: '節日',   hint: '每節兩隻' },
     { key: 'zodiac',   label: '星座',   hint: '擬人希臘神話' }

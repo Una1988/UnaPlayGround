@@ -38,6 +38,48 @@
   };
   K.registerGame = function (g) { K.games[g.id] = g; };
 
+  /* ═════ 出題去重：同一輪不重複，也盡量不和上一、二輪重複 ═════
+     make(i) 每次呼叫都出一題新的；題目可以帶 sig（代表這題考的是什麼），沒有的話用題目文字 + 圖 + 正解。 */
+  // 洗牌袋：同一類的詞全部出過一輪才會重複。紀錄存在 localStorage，重新整理或清除進度後仍接著抽。
+  var DKEY = 'klp.deck', decks = null;
+  function loadDecks() {
+    if (decks) return decks;
+    try { decks = JSON.parse(localStorage.getItem(DKEY) || '{}'); } catch (e) { decks = {}; }
+    if (!decks || typeof decks !== 'object') decks = {};
+    return decks;
+  }
+  function saveDecks() { try { localStorage.setItem(DKEY, JSON.stringify(decks)); } catch (e) { /* 忽略 */ } }
+  U.deal = function (key, list, idOf) {
+    idOf = idOf || function (x) { return x[0]; };
+    var d = loadDecks(), used = d[key] || [], ids = list.map(idOf), last, x;
+    var rest = list.filter(function (o) { return used.indexOf(idOf(o)) < 0; });
+    if (!rest.length) {
+      last = used[used.length - 1];
+      used = used.filter(function (id) { return ids.indexOf(id) < 0; });
+      rest = list.filter(function (o) { return list.length < 2 || idOf(o) !== last; });
+    }
+    x = U.pick(rest); used.push(idOf(x)); d[key] = used; saveDecks();
+    return x;
+  };
+  function sigOf(q) {
+    if (q.sig) return q.sig;
+    var ok = '';
+    q.options.forEach(function (o) { if (o.correct) ok += o.html; });
+    return q.text + '|' + (q.top || '') + '|' + ok;
+  }
+  U.fresh = function (key, n, make) {
+    var d = loadDecks(), prev = d['sig:' + key] || [], cur = [], out = [], i, t, q, s;
+    for (i = 0; i < n; i++) {
+      for (t = 0; t < 14; t++) {
+        q = make(i); s = sigOf(q);
+        if (cur.indexOf(s) < 0 && (t >= 7 || prev.indexOf(s) < 0)) break;
+      }
+      cur.push(s); out.push(q);
+    }
+    d['sig:' + key] = cur.concat(prev).slice(0, n * 4); saveDecks();
+    return out;
+  };
+
   function later(fn, ms) {
     var id = setTimeout(function () {
       var i = timers.indexOf(id); if (i >= 0) timers.splice(i, 1);
@@ -64,7 +106,7 @@
     if (!m.p[id]) m.p[id] = { lv: {}, stats: {} };
     return m.p[id];
   }
-  function resetAll() { mem = { p: {}, sound: load().sound }; save(); }
+  function resetAll() { var m = load(); mem = { p: {}, sound: m.sound, voice: m.voice }; save(); }
 
   /* ═════ 聲音：合成音效 + 錄音檔 + 語音朗讀 ═════ */
   var ac = null;
@@ -96,34 +138,87 @@
     else if (name === 'tick') { tone(880, 0, 0.05, 'sine', 0.06); }
   }
 
-  var seq = 0, curAudio = null, noClip = {}, voice = null;
+  /* 語音：每個瀏覽器有的聲音不同，所以用「評分」挑最適合的一個（台灣國語、自然語音優先，排除粵語） */
+  var seq = 0, curAudio = null, noClip = {}, voice = null, voiceEn = null, voiceList = [], badVoice = {}, enList = [], unlockedTTS = false;
+  var hasTTS = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
+  function isCantonese(v) { return /zh[-_](Hant[-_])?HK|yue|Cantonese|粵|廣東/i.test(v.lang + ' ' + v.name); }
+  function score(v, en) {
+    var n = v.name, l = v.lang.replace('_', '-').toLowerCase(), s;
+    if (en) s = /^en-us/.test(l) ? 100 : 60; else s = /tw|hant/.test(l) ? 100 : 40;
+    if (/natural|neural/i.test(n)) s += 50;                        // Edge
+    if (/premium|enhanced|高音質/i.test(n)) s += 40;                // iPhone / Mac 下載的高音質語音
+    if (en ? /Aria|Jenny|Ava|Samantha|Allison/i.test(n) : /曉臻|HsiaoChen|曉雨|HsiaoYu|Mei-?Jia|美佳/i.test(n)) s += 30;
+    if (/Google/i.test(n)) s += 20;                                // Chrome / Android
+    // Apple 的搞怪音效語音，不要選到
+    if (en && /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox)/.test(n)) s -= 200;
+    return s;
+  }
+  function ranked(vs, re, en) {
+    return vs.filter(function (v) { return re.test(v.lang) && !badVoice[v.name] && (en || !isCantonese(v)); })
+      .sort(function (a, b) { return score(b, en) - score(a, en); });
+  }
   function pickVoice() {
-  try {
-    var vs = speechSynthesis.getVoices(), i, j;
-    var tests = [
-      function (v) { return v.name.indexOf('曉臻') >= 0; },
-      function (v) { return v.name.indexOf('曉雨') >= 0; },
-      function (v) { return /zh[-_]TW|zh[-_]Hant|cmn[-_]Hant/i.test(v.lang); },
-      function (v) { return /^zh|^cmn/i.test(v.lang); }
-    ];
-    for (j = 0; j < tests.length; j++) {
-      for (i = 0; i < vs.length; i++) {
-        if (tests[j](vs[i])) { voice = vs[i]; return; }
-        }
-      }
+    if (!hasTTS) return;
+    try {
+      var vs = speechSynthesis.getVoices(), saved = load().voice, i;
+      voiceList = ranked(vs, /^(zh|cmn)/i, false);
+      enList = ranked(vs, /^en/i, true);
+      voice = voiceList[0] || null;
+      for (i = 0; i < voiceList.length; i++) { if (voiceList[i].name === saved) voice = voiceList[i]; }
+      voiceEn = enList[0] || null;
     } catch (e) { /* 忽略 */ }
   }
-  if (window.speechSynthesis) { pickVoice(); try { speechSynthesis.onvoiceschanged = pickVoice; } catch (e) { /* 忽略 */ } }
+  // 沒有網路時，不能用線上語音
+  function usable(v, list) {
+    var i;
+    if (!v || navigator.onLine !== false || v.localService !== false) return v;
+    for (i = 0; i < list.length; i++) { if (list[i].localService !== false) return list[i]; }
+    return null;
+  }
+  function voiceLabel() {
+    if (!hasTTS) return '🗣 語音：此裝置不支援';
+    if (!voice) return '🗣 語音：自動';
+    return '🗣 語音：' + voice.name.replace(/^Microsoft\s+/, '').replace(/\s*Online \(Natural\).*$/, '').replace(/\s+-\s+.*$/, '');
+  }
+  function nextVoice() {
+    if (!voiceList.length) return;
+    voice = voiceList[(voiceList.indexOf(voice) + 1) % voiceList.length];
+    var m = load(); m.voice = voice.name; save();
+    stopSpeech(); tts('小朋友你好，我們一起來玩吧', null);
+  }
+  // iPhone / iPad 的 Safari：要在使用者第一次按下去時先「開啟」語音
+  function unlockTTS() {
+    if (unlockedTTS || !hasTTS) return;
+    unlockedTTS = true;
+    try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { /* 忽略 */ }
+  }
+  if (hasTTS) {
+    pickVoice();
+    try { speechSynthesis.onvoiceschanged = pickVoice; } catch (e) { /* 忽略 */ }
+    [250, 1000, 3000].forEach(function (ms) { setTimeout(pickVoice, ms); });   // 有些瀏覽器很晚才載入語音，又不通知
+  }
 
-  function tts(text, cb) {
-    var done = false, tm;
+  // 沒有中文字、有英文字母的句子，自動用英文語音
+  function isEnglish(t) { return /[A-Za-z]/.test(t) && !/[\u3400-\u9fff]/.test(t); }
+  function tts(text, cb, lang, retried) {
+    var done = false, tm, my = seq;
     var fin = function () { if (!done) { done = true; clearTimeout(tm); if (cb) cb(); } };
-    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { fin(); return; }
+    if (!hasTTS) { fin(); return; }
     tm = setTimeout(fin, 900 + text.length * 550); // 有些電視不會觸發 onend
     try {
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = 'zh-TW'; if (voice) u.voice = voice; u.rate = 0.7; u.pitch = 1.1;
-      u.onend = fin; u.onerror = fin;
+      var en = lang ? /^en/i.test(lang) : isEnglish(text);
+      var u = new SpeechSynthesisUtterance(text), v = usable(en ? voiceEn : voice, en ? enList : voiceList);
+      u.lang = en ? 'en-US' : 'zh-TW'; if (v) u.voice = v;
+      u.rate = en ? 0.8 : 0.7; u.pitch = en ? 1.05 : 1.1;
+      u.onend = fin;
+      u.onerror = function (ev) {
+        var why = ev && ev.error;
+        // 線上語音失敗：換下一個聲音再唸一次
+        if (!retried && !done && v && v.localService === false && my === seq && why !== 'canceled' && why !== 'interrupted' && why !== 'not-allowed') {
+          badVoice[v.name] = true; pickVoice(); done = true; clearTimeout(tm); tts(text, cb, lang, true);
+        } else fin();
+      };
+      if (speechSynthesis.paused) speechSynthesis.resume();
       speechSynthesis.speak(u);
     } catch (e) { fin(); }
   }
@@ -132,7 +227,8 @@
     try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* 忽略 */ }
     if (curAudio) { try { curAudio.pause(); } catch (e) { /* 忽略 */ } curAudio = null; }
   }
-  // items：字串，或 {clip:'zy_b', text:'備用朗讀'}。有 audio/<clip>.mp3 就播錄音，沒有就用語音朗讀 text。
+  // items：字串，或 {clip:'zy_b', text:'備用朗讀'}、{text:'Ball', lang:'en-US'}。
+  // 有 audio/<clip>.mp3 就播錄音，沒有就用語音朗讀 text。
   function say(items, done) {
     stopSpeech();
     var my = seq, i = 0;
@@ -143,7 +239,7 @@
       var it = items[i++];
       if (typeof it === 'string') it = { text: it };
       if (it.clip && !noClip[it.clip]) playClip(it, next);
-      else if (it.text) tts(it.text, next);
+      else if (it.text) tts(it.text, next, it.lang);
       else next();
     };
     next();
@@ -158,7 +254,7 @@
       noClip[it.clip] = true; curAudio = null;
       if (fired) return;
       fired = true;
-      if (it.text) tts(it.text, next); else next();
+      if (it.text) tts(it.text, next, it.lang); else next();
     };
     setTimeout(once, 7000); // 保險：被瀏覽器擋住時不要卡住
     var p = a.play(); if (p && p.catch) p.catch(function () { /* 忽略 */ });
@@ -207,7 +303,8 @@
     show('<div class="home"><h1 class="logo">小小學習樂園</h1><p class="tagline">選一個，開始玩吧！</p>' +
       '<div class="row">' + cards + '</div>' + dbg +
       '<div class="footer"><button class="chip focusable" data-act="sound">' + soundLabel() + '</button>' +
-      '<span class="hint">家長：按遙控器的藍色鍵（鍵盤 P）看學習報告</span></div></div>', {
+      '<button class="chip focusable" data-act="voice">' + voiceLabel() + '</button>' +
+      '<span class="hint">家長：按遙控器的藍色鍵（鍵盤 P）看學習報告　v' + D.version + '</span></div></div>', {
       focus: '.track',
       on: {
         track: function (el) { openTrack(el.getAttribute('data-id')); },
@@ -215,7 +312,8 @@
           var m = load(); m.sound = !m.sound; save();
           el.textContent = soundLabel();
           if (m.sound) sfx('ok'); else stopSpeech();
-        }
+        },
+        voice: function (el) { nextVoice(); el.textContent = voiceLabel(); }
       }
     });
   }
@@ -241,24 +339,43 @@
     });
   }
 
-  /* ── 選關 ── */
-  function levelsScreen(tid, gid, backFn) {
+  /* ── 選關（有 stages 的遊戲，上方有階段按鈕，一次只顯示一個階段） ── */
+  function stageOf(g, i) {
+    var s = 0, k;
+    for (k = 0; g.stages && k < g.stages.length; k++) { if (i >= g.stages[k].from) s = k; }
+    return s;
+  }
+  function levelsScreen(tid, gid, backFn, stage) {
     K.screen = 'levels'; stopSpeech();
-    nav = { tid: tid, gid: gid, backFn: backFn };
-    var g = K.games[gid], P = prof(tid), cards = '', focusIdx = -1;
+    var g = K.games[gid], P = prof(tid), cards = '', tabs = '', focusIdx = -1, next = -1, shown = 0;
+    if (stage === undefined && nav.gid === gid && nav.tid === tid) stage = nav.stage;
+    g.levels.forEach(function (lv, i) { if (next < 0 && unlocked(tid, gid, i) && !P.lv[gid + ':' + i]) next = i; });
+    if (stage === undefined) stage = stageOf(g, next < 0 ? 0 : next);
+    nav = { tid: tid, gid: gid, backFn: backFn, stage: stage };
     g.levels.forEach(function (lv, i) {
+      if (stageOf(g, i) !== stage) return;
       var s = P.lv[gid + ':' + i] || 0, open = unlocked(tid, gid, i);
+      shown++;
       if (focusIdx < 0 && open && s === 0) focusIdx = i;
       cards += '<button class="card lvl focusable' + (open ? '' : ' locked') + '" data-act="level" data-i="' + i + '"' +
-        (i === focusIdx ? ' data-focus="1"' : '') + '><div class="lvl-no">' + (i + 1) + '</div>' +
+        (i === focusIdx ? ' data-focus="1"' : '') + '><div class="lvl-no">' + shown + '</div>' +
         '<div class="lvl-title">' + U.esc(lv.title) + '</div><div class="stars">' + starHtml(s) + '</div>' +
         (open ? '' : '<div class="lock">🔒</div>') + '</button>';
     });
+    (g.stages || []).forEach(function (st, k) {
+      tabs += '<button class="chip focusable stage-tab' + (k === stage ? ' on' : '') + '" data-act="stage" data-s="' + k + '">' + U.esc(st.name) + '</button>';
+    });
     show('<div class="head"><button class="chip back focusable" data-act="back">↩ 回上一頁</button><h2>' + g.icon + ' ' + U.esc(g.title) + '</h2></div>' +
-      '<div class="levels' + (g.levels.length > 9 ? ' dense' : '') + '">' + cards + '</div>', {
+      '<div class="stages">' + tabs + '</div><div class="levels dense">' + cards + '</div>', {
       back: backFn,
+      focus: focusIdx < 0 ? '.stage-tab.on' : null,
       on: {
         back: backFn,
+        stage: function (el) {
+          var k = +el.getAttribute('data-s');
+          levelsScreen(tid, gid, backFn, k);
+          var t = screenEl.querySelector('.stage-tab.on'); if (t) t.focus();
+        },
         level: function (el) {
           var i = +el.getAttribute('data-i');
           if (!unlocked(tid, gid, i)) {
@@ -299,6 +416,7 @@
   /* ── 遊戲中 ── */
   function startRound(li) {
     var g = K.games[nav.gid];
+    nav.stage = stageOf(g, li);
     R = { tid: nav.tid, gid: nav.gid, li: li, qs: g.questions(li, D.roundSize), idx: 0, first: 0, wrong: 0, lock: false };
     showQuestion();
   }
@@ -465,7 +583,7 @@
   function bind() {
     document.addEventListener('keydown', function (e) {
       var k = e.keyCode;
-      audioCtx();
+      audioCtx(); unlockTTS();
       if (k >= 37 && k <= 40) { e.preventDefault(); move(k); return; }
       if (k === 13) {
         e.preventDefault();
@@ -482,7 +600,7 @@
       if ((k === 406 || k === 80) && K.screen === 'home') { e.preventDefault(); parentScreen(); return; } // 藍色鍵 / P：家長報告
     });
     screenEl.addEventListener('click', function (e) {
-      audioCtx();
+      audioCtx(); unlockTTS();
       var el = closestAct(e.target);
       if (!el) return;
       var fn = K.handlers[el.getAttribute('data-act')];

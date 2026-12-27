@@ -195,6 +195,51 @@ window.ROSTER = [
   "category": "森林"
  },
  {
+  "id": "forest-leopard-cat",
+  "name": "石虎",
+  "category": "森林"
+ },
+ {
+  "id": "forest-pangolin",
+  "name": "穿山甲",
+  "category": "森林"
+ },
+ {
+  "id": "forest-ferret",
+  "name": "雪貂",
+  "category": "森林"
+ },
+ {
+  "id": "forest-alpaca",
+  "name": "羊駝",
+  "category": "森林"
+ },
+ {
+  "id": "forest-sugar-glider",
+  "name": "蜜袋鼯",
+  "category": "森林"
+ },
+ {
+  "id": "forest-hamster",
+  "name": "倉鼠",
+  "category": "森林"
+ },
+ {
+  "id": "forest-bat",
+  "name": "蝙蝠",
+  "category": "森林"
+ },
+ {
+  "id": "forest-platypus",
+  "name": "鴨嘴獸",
+  "category": "森林"
+ },
+ {
+  "id": "forest-mole",
+  "name": "鼴鼠",
+  "category": "森林"
+ },
+ {
   "id": "ocean01-blue-whale",
   "name": "藍鯨",
   "category": "海洋"
@@ -382,6 +427,11 @@ window.ROSTER = [
  {
   "id": "other-radish",
   "name": "蘿蔔",
+  "category": "其他"
+ },
+ {
+  "id": "other-slime",
+  "name": "史萊姆",
   "category": "其他"
  },
  {

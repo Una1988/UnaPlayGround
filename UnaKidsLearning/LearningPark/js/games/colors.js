@@ -209,7 +209,7 @@
   }
   // 這個東西是什麼顏色
   function qObjColor(lv) {
-    var list = OBJ.filter(function (o) { return lv.colors.indexOf(o.c) >= 0; }), o = U.pick(list);
+    var list = OBJ.filter(function (o) { return lv.colors.indexOf(o.c) >= 0; }), o = U.deal('obj', list, function (x) { return x.n; });
     var t = o.n + '是什麼顏色？';
     return {
       top: '<span class="pic-big">' + o.e + '</span>', text: t, say: [t],
@@ -243,23 +243,24 @@
   };
 
   function questions(li, n) {
-    var lv = D.levels[li], out = [], i, ids, keys;
-    if (lv.mode === 'matchColor') { ids = U.sequence(lv.colors, n); for (i = 0; i < n; i++) out.push(qMatchColor(ids[i], lv)); }
-    else if (lv.mode === 'matchShape') { ids = U.sequence(lv.shapes, n); for (i = 0; i < n; i++) out.push(qMatchShape(ids[i], lv)); }
-    else if (lv.mode === 'nameColor') { ids = U.sequence(lv.colors, n); for (i = 0; i < n; i++) out.push(qNameColor(ids[i], lv)); }
-    else if (lv.mode === 'nameShape') { ids = U.sequence(lv.shapes, n); for (i = 0; i < n; i++) out.push(qNameShape(ids[i], lv)); }
+    var lv = D.levels[li], ids, keys, make;
+    if (lv.mode === 'matchColor') { ids = U.sequence(lv.colors, n); make = function (i) { return qMatchColor(ids[i], lv); }; }
+    else if (lv.mode === 'matchShape') { ids = U.sequence(lv.shapes, n); make = function (i) { return qMatchShape(ids[i], lv); }; }
+    else if (lv.mode === 'nameColor') { ids = U.sequence(lv.colors, n); make = function (i) { return qNameColor(ids[i], lv); }; }
+    else if (lv.mode === 'nameShape') { ids = U.sequence(lv.shapes, n); make = function (i) { return qNameShape(ids[i], lv); }; }
     else if (lv.mode === 'nameBoth') {
       keys = lv.colors.map(function (c) { return 'c:' + c; }).concat(lv.shapes.map(function (s) { return 's:' + s; }));
       ids = U.sequence(keys, n);
-      for (i = 0; i < n; i++) {
+      make = function (i) {
         var id = ids[i].slice(2);
-        out.push(ids[i].charAt(0) === 'c' ? qNameColor(id, lv) : qNameShape(id, lv));
-      }
+        return ids[i].charAt(0) === 'c' ? qNameColor(id, lv) : qNameShape(id, lv);
+      };
     }
-    else if (lv.mode === 'count') { ids = U.sequence(range(1, lv.max), n); for (i = 0; i < n; i++) out.push(qCount(lv, ids[i])); }
-    else if (lv.mode === 'challenge') { ids = U.sequence(lv.modes, n); for (i = 0; i < n; i++) out.push(GEN[ids[i]](lv)); }
-    else { for (i = 0; i < n; i++) out.push((GEN[lv.mode] || qMix)(lv)); }
-    return out;
+    else if (lv.mode === 'count') { ids = U.sequence(range(1, lv.max), n); make = function (i) { return qCount(lv, ids[i]); }; }
+    else if (lv.mode === 'challenge') { ids = U.sequence(lv.modes, n); make = function (i) { return GEN[ids[i]](lv); }; }
+    else { make = function () { return (GEN[lv.mode] || qMix)(lv); }; }
+    // 同一輪不重複、也盡量不跟上一輪一樣（見 app.js 的 U.fresh）
+    return U.fresh('co:' + li, n, make);
   }
 
   function intro(li) {
@@ -273,7 +274,7 @@
 
   K.registerGame({
     id: 'colors', title: '顏色形狀樂園', icon: '🎨', desc: '認顏色、認形狀、數一數',
-    levels: D.levels, questions: questions, intro: intro,
+    stages: D.stages, levels: D.levels, questions: questions, intro: intro,
     skillGroups: function () {
       return [
         { title: '顏色', items: D.palette.map(function (c) { return { k: 'color:' + c.id, label: c.name }; }) },

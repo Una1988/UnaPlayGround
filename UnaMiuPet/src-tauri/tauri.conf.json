@@ -52,7 +52,7 @@
       "icons/icon.ico",
       "icons/icon.icns"
     ],
-    "longDescription": "StarryDesktopPet - portable, offline desktop companions: 95 characters with 12 expressions each, personalities, focus timer and gentle reminders. Minimal network use (version check only), no account, no autostart.",
+    "longDescription": "StarryDesktopPet - portable desktop companions: 105 characters with 12 expressions each, personalities, focus timer and gentle reminders. Minimal network use (version check only), no account, no autostart.",
     "macOS": {
       "minimumSystemVersion": "10.13"
     },

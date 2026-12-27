@@ -279,11 +279,13 @@
   var wander = true;
   try { wander = localStorage.getItem('pet-wander') !== '0'; } catch (e) { /* 預設開 */ }
   function walkBounds() { return petBounds(); }
+  var WALK_FACES_LEFT = { 'fest08-dragonboat': true, 'ocean08-otter': true };   // walk.webp 原圖朝左的角色
   function startWalkImg(node, dx) {
     var img = node.el.querySelector('img');
     if (!img || node.imgBroken || !node.walkSrc) return;
     img.src = node.walkSrc;
-    img.style.transform = dx < 0 ? 'scaleX(-1)' : '';   // walk.webp 原圖朝右
+    var faceLeft = !!WALK_FACES_LEFT[node.pet.id];
+    img.style.transform = (faceLeft ? dx > 0 : dx < 0) ? 'scaleX(-1)' : '';   // 一般圖朝右；朝左的圖相反
   }
   function endWalkImg(node) {
     var img = node.el.querySelector('img');
@@ -317,7 +319,11 @@
     'ocean08-otter': 'trot', 'ocean16-seahorse': 'float',
     'forest-rabbit': 'hop', 'forest-lop-rabbit': 'hop', 'spirit-ribbon-rabbit': 'hop', 'fest05-moonrabbit': 'hop', 'fest14-chick': 'hop',
     'forest-panda': 'waddle', 'forest-koala': 'waddle', 'forest-sloth': 'waddle', 'forest-hedgehog': 'waddle', 'forest-capybara': 'waddle',
-    'spirit-fire-fox': 'trot', 'spirit-leaf-deer': 'trot', 'spirit-axolotl': 'swim'
+    'spirit-fire-fox': 'trot', 'spirit-leaf-deer': 'trot', 'spirit-axolotl': 'swim',
+    'forest-leopard-cat': 'trot', 'forest-ferret': 'trot', 'forest-alpaca': 'trot',
+    'forest-pangolin': 'waddle', 'forest-platypus': 'waddle', 'forest-mole': 'waddle',
+    'forest-hamster': 'hop', 'other-slime': 'hop',
+    'forest-bat': 'flutter', 'forest-sugar-glider': 'float'
   };
   var WALK_SPEED = {
     trot: [75, 115], hop: [60, 90], waddle: [38, 58], sidestep: [50, 80],
@@ -557,8 +563,29 @@
     probe.src = ws;
     var ps = S.petImage(pet, 'normal').replace(/normal(\.\w+)/, 'peek$1');
     var probe2 = new Image();
-    probe2.onload = function () { node.peekSrc = ps; };   // 檔案存在才啟用
-    probe2.src = ps;
+    probe2.onload = function () {
+      node.peekSrc = ps;                                   // 檔案存在才啟用
+      try {                                                // 量不透明區域的左右邊界
+        var w = probe2.naturalWidth, h = probe2.naturalHeight;
+        var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        var g = cv.getContext('2d', { willReadFrequently: true });
+        g.drawImage(probe2, 0, 0);
+        var d = g.getImageData(0, 0, w, h).data, l = w, r = -1;
+        for (var yy = 0; yy < h; yy += 2) for (var xx = 0; xx < w; xx++) {
+          if (d[(yy * w + xx) * 4 + 3] > 24) { if (xx < l) l = xx; if (xx > r) r = xx; }
+        }
+        if (r >= 0) {
+          var colFill = function (cx) {        // 那一欄有多高的不透明像素（真正切平的邊會很高）
+            var n = 0;
+            for (var y2 = 0; y2 < h; y2 += 2) if (d[(y2 * w + cx) * 4 + 3] > 24) n++;
+            return n / (h / 2);
+          };
+          node.peekBox = { l: l / w, r: (r + 1) / w,
+            cutL: colFill(Math.min(w - 1, l + 1)), cutR: colFill(Math.max(0, r - 1)) };
+        }
+      } catch (err) { /* 量不到就用舊算法 */ }
+    };
+    if (!PEEK_USE_NORMAL[pet.id]) probe2.src = ps;
     bindPet(node);
     return node;
   }
@@ -655,17 +682,34 @@
     if (main.peekSrc) main.el.querySelector('img').src = main.peekSrc;
     speak(main, '(・ω・) 我在這裡偷看你');
   }
+  var PEEK_FACES_LEFT = { 'ocean05-ray': true };
+  var PEEK_USE_NORMAL ={};   // { 'fest15-lantern': true, 'spirit-lantern': true };   // 探頭不用 peek.webp，直接用完整圖貼邊
   function peekSlide(main, retracted) {
     var size = settings.size;
-    var PEEK_HIDE = { ocean: [.3, .8] };                     // [探出時藏多少, 縮回時藏多少]
-    var ph = PEEK_HIDE[main.pet.category] || [.08, .6];      // 其他類別先少藏一點
+    var PEEK_HIDE = { ocean: [.3, .8] };                     // 獨立型圖：[探出時藏多少, 縮回時藏多少]
+    var ph = PEEK_HIDE[main.pet.category] || [.25, .7];
     var hide = retracted ? ph[1] : ph[0];
-    main.pos.x = peekSide === 'left' ? -size * hide : innerWidth - size * (1 - hide);
+    var faceLeft = !!PEEK_FACES_LEFT[main.pet.id];
+    var box = main.peekBox, flip;
+    if (box) {
+      var cutSide = faceLeft ? ''                                   // 例外名單優先：不當成貼邊圖
+        : (box.l < .02 && (box.cutL === undefined || box.cutL > .3)) ? 'left'
+        : (box.r > .98 && (box.cutR === undefined || box.cutR > .3)) ? 'right' : '';          // 哪一邊是切平的貼邊
+      flip = cutSide ? cutSide !== peekSide
+        : (faceLeft ? peekSide === 'left' : peekSide === 'right');
+      var bl = flip ? 1 - box.r : box.l, br = flip ? 1 - box.l : box.r, span = br - bl;
+      var frac = cutSide ? (retracted ? .55 : 0) : hide;                   // 貼邊型探出時不多藏
+      var edge = peekSide === 'left' ? bl + frac * span : br - frac * span;
+      main.pos.x = peekSide === 'left' ? -size * edge : innerWidth - size * edge;
+    } else {                                                               // 還沒量到：用舊算法
+      flip = faceLeft ? peekSide === 'left' : peekSide === 'right';
+      main.pos.x = peekSide === 'left' ? -size * hide : innerWidth - size * (1 - hide);
+    }
     main.el.style.setProperty('--peek-x', Math.round(hide * 100) + '%');
     main.el.classList.toggle('retracted', retracted);
     main.el.classList.toggle('peek-right', peekSide === 'right');
     var img = main.el.querySelector('img');
-    if (img) img.style.transform = peekSide === 'right' ? 'scaleX(-1)' : '';   // 圖朝右探出，右側時翻轉
+    if (img) img.style.transform = flip ? 'scaleX(-1)' : '';
     main.el.style.left = main.pos.x + 'px';
     main.el.style.top = main.pos.y + 'px';
   }
