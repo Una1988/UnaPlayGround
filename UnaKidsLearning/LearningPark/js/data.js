@@ -349,7 +349,7 @@ window.KLP_DATA = {
 // 圖示前面有 '~' 的，只當陪襯，不會出「只看圖」的題目。
 (function () {
   var W = window.KLP_DATA.zhuyin.words;
-  window.KLP_DATA.version = '2.2.0 (2026-12-27)';
+  window.KLP_DATA.version = '2.3.1 (2026-12-27)';
   var X = {
     'ㄅ': [['伯伯', '~👨'], ['表哥', '~👦'], ['斑馬', '🦓'], ['蝙蝠', '🦇']],
     'ㄇ': [['妹妹', '~👧'], ['木星', '~art:jupiter'], ['玫瑰', '🌹'], ['蘑菇', '🍄'], ['芒果', '🥭'], ['馬鈴薯', '🥔'], ['貓頭鷹', '🦉']],
@@ -422,4 +422,23 @@ window.KLP_DATA = {
       L('九九大挑戰', { op: 'mul', view: 'num', tables: [2, 3, 4, 5, 6, 7, 8, 9], options: 4 })
     ]
   };
+})();
+
+/* ───────── 顏色形狀樂園：中班加強 ───────── */
+(function () {
+  var C = window.KLP_DATA.colors;
+  var colors = ['red', 'yellow', 'blue', 'green', 'orange', 'purple', 'pink', 'brown', 'black', 'white', 'gray'];
+  var shapes = ['circle', 'square', 'triangle', 'rectangle', 'star', 'heart', 'oval', 'diamond', 'hexagon', 'semicircle'];
+  var basic = colors.slice(0, 6);
+  C.stages.push({ name: '階段三　中班挑戰', from: C.levels.length });
+  C.levels.push(
+    { title: '數到10', mode: 'count', max: 10, colors: basic, shapes: shapes.slice(0, 6), options: 4 },
+    { title: '混在一起數', mode: 'countKind', max: 6, colors: basic.slice(0, 4), shapes: shapes.slice(0, 4), options: 4 },
+    { title: '四種大小', mode: 'size', colors: basic, shapes: shapes, options: 4 },
+    { title: '規律高手', mode: 'pattern', colors: colors, shapes: shapes, options: 4 },
+    { title: '混色大師', mode: 'blend', colors: ['orange', 'green', 'purple', 'pink', 'gray', 'red', 'blue', 'yellow'], options: 4 },
+    { title: '火眼金睛', mode: 'odd', oddBy: 'either', colors: colors, shapes: shapes, options: 4 },
+    { title: '中班大挑戰', mode: 'challenge', max: 8, modes: ['mix', 'count', 'countKind', 'size', 'odd', 'pattern', 'blend'],
+      colors: colors, shapes: shapes, options: 4 }
+  );
 })();

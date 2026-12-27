@@ -1,0 +1,96 @@
+/* 排版修正：放在 style.css 之後載入。關卡多的時候（.dense）改成 6 欄 x 3 列，標題可換行。 */
+
+/* ── 選關畫面 ── */
+.screen .levels.dense {
+  display: grid !important;
+  grid-template-columns: repeat(6, 1fr) !important;
+  grid-auto-rows: 248px !important;
+  gap: 24px 22px !important;
+  width: auto !important; max-width: none !important;
+  margin: 0 !important;
+  padding: 40px 76px 30px !important;
+  box-sizing: border-box !important;
+  align-content: start !important;
+  max-height: 900px; overflow-y: auto; overflow-x: visible;
+}
+.screen .levels.dense .card.lvl {
+  position: relative !important;
+  width: auto !important; min-width: 0 !important;
+  height: auto !important; min-height: 0 !important;
+  margin: 0 !important;
+  padding: 44px 10px 12px !important;
+  box-sizing: border-box !important;
+  display: flex !important; flex-direction: column !important;
+  align-items: center !important; justify-content: space-between !important;
+}
+.screen .levels.dense .lvl-no {
+  position: absolute !important; top: 12px !important; left: 14px !important; right: auto !important; bottom: auto !important;
+  margin: 0 !important; padding: 0 !important; transform: none !important;
+  width: 42px !important; height: 42px !important; box-sizing: border-box !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  font-size: 22px !important; line-height: 1 !important; letter-spacing: 0 !important; text-indent: 0 !important;
+}
+.screen .levels.dense .lvl-title {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  width: 100%; margin: 0 !important; padding: 0 4px; box-sizing: border-box;
+  font-size: 32px !important; line-height: 1.25 !important;
+  text-align: center; white-space: normal !important; word-break: keep-all; overflow-wrap: anywhere;
+}
+.screen .levels.dense .stars { margin: 0 !important; white-space: nowrap; }
+.screen .levels.dense .stars .st { font-size: 36px !important; }
+.screen .levels.dense .lock { right: 10px; top: 8px; font-size: 30px; }
+
+/* ── 首頁標題：改成乾淨的描邊，不要疊影 ── */
+.home .logo {
+  color: #ff7a59 !important;
+  text-shadow: 0 8px 0 #3a2a21 !important;
+  -webkit-text-stroke: 6px #3a2a21;
+  paint-order: stroke fill;
+  letter-spacing: 8px;
+  margin-bottom: 8px !important;
+}
+.home .tagline { margin-top: 18px !important; letter-spacing: 3px; }
+
+/* ── 家長報告：內容變多，縮小標籤讓整頁放得下，不要被切到 ── */
+.screen .parent h2 { margin: 6px 0 10px !important; }
+.screen .parent .pcols { align-items: flex-start !important; gap: 24px !important; }
+.screen .parent .pcol {
+  box-sizing: border-box !important;
+  max-height: 800px; overflow-y: auto; overflow-x: hidden;
+  padding: 18px 22px 14px !important;
+}
+.screen .parent .pcol h3 { font-size: 30px !important; margin: 6px 0 8px !important; line-height: 1.2 !important; }
+.screen .parent .grp { margin: 0 0 6px !important; line-height: 1.1 !important; }
+.screen .parent .grp-t { font-size: 18px !important; margin: 4px 0 2px !important; }
+.screen .parent .pcol .sk {
+  font-size: 22px !important; line-height: 1.1 !important;
+  padding: 4px 9px !important; margin: 3px 4px 3px 0 !important;
+  border-width: 3px !important; border-radius: 10px !important;
+}
+.screen .parent .pcol .sk.one { min-width: 36px !important; padding: 4px 0 !important; text-align: center; }
+
+/* ── 階段按鈕 ── */
+.screen .stages { display: flex; justify-content: center; margin: 0; padding: 4px 0 0; }
+.screen .stages .chip { margin: 0 16px !important; font-size: 34px !important; white-space: nowrap; }
+.screen .stages .chip.on { background: #ffd54f !important; }
+.screen .levels.dense { max-height: 760px; padding-top: 30px !important; }
+
+/* ── 過關標題：改成黃色標籤樣式，不用描邊疊影 ── */
+.screen .result h2 {
+  display: table !important; margin: 24px auto !important; padding: 18px 72px !important;
+  font-size: 88px !important; line-height: 1.2 !important; letter-spacing: 8px;
+  color: #3a2a21 !important; background: #ffd54f !important;
+  border: 6px solid #3a2a21; border-radius: 999px; box-shadow: 0 10px 0 #3a2a21;
+  text-shadow: none !important; -webkit-text-stroke: 0 !important;
+}
+
+/* ── 家長報告改成一個遊戲一欄（四欄） ── */
+.screen .parent .pcols { display: flex !important; justify-content: center; padding: 0 30px !important; }
+.screen .parent .pcol { flex: 1 1 0; min-width: 0; width: auto !important; margin: 0 !important; }
+
+/* ── 遊戲選擇卡片：副標題可換行，不超出卡片 ── */
+.screen .card.track { box-sizing: border-box !important; padding-left: 20px !important; padding-right: 20px !important; }
+.screen .card.track .card-sub {
+  white-space: normal !important; word-break: keep-all; overflow-wrap: anywhere;
+  max-width: 100%; line-height: 1.35 !important; font-size: 34px !important;
+}

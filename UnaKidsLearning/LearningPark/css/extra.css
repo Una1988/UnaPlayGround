@@ -87,3 +87,10 @@
 /* ── 家長報告改成一個遊戲一欄（四欄） ── */
 .screen .parent .pcols { display: flex !important; justify-content: center; padding: 0 30px !important; }
 .screen .parent .pcol { flex: 1 1 0; min-width: 0; width: auto !important; margin: 0 !important; }
+
+/* ── 遊戲選擇卡片：副標題可換行，不超出卡片 ── */
+.screen .card.track { box-sizing: border-box !important; padding-left: 20px !important; padding-right: 20px !important; }
+.screen .card.track .card-sub {
+  white-space: normal !important; word-break: keep-all; overflow-wrap: anywhere;
+  max-width: 100%; line-height: 1.35 !important; font-size: 34px !important;
+}

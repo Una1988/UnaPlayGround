@@ -102,7 +102,7 @@
   }
 
   K.registerGame({
-    id: 'math', title: '數字小商店', icon: '🔢', desc: '加減法和乘法',
+    id: 'math', title: '數字小商店', icon: '🏪', desc: '加減法和乘法',
     stages: D.stages, levels: D.levels,
     questions: function (li, n) {
       var lv = D.levels[li];

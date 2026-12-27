@@ -255,7 +255,7 @@
   }
 
   K.registerGame({
-    id: 'zhuyin', title: '注音小郵差', icon: '💌', desc: '認識注音符號，準備上小一',
+    id: 'zhuyin', title: '注音小郵差', icon: '💌', desc: '認識注音和拼讀',
     stages: D.stages, levels: D.levels, questions: questions, intro: intro,
     skillGroups: function () {
       return D.levels.filter(function (lv) { return Array.isArray(lv.symbols); }).map(function (lv) {

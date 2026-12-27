@@ -41,7 +41,7 @@
   /* ═════ 出題去重：同一輪不重複，也盡量不和上一、二輪重複 ═════
      make(i) 每次呼叫都出一題新的；題目可以帶 sig（代表這題考的是什麼），沒有的話用題目文字 + 圖 + 正解。 */
   // 洗牌袋：同一類的詞全部出過一輪才會重複。紀錄存在 localStorage，重新整理或清除進度後仍接著抽。
-  var DKEY = 'klp.deck', decks = null;
+  var DKEY = (D && D.deckKey) || 'klp.deck', decks = null;
   function loadDecks() {
     if (decks) return decks;
     try { decks = JSON.parse(localStorage.getItem(DKEY) || '{}'); } catch (e) { decks = {}; }
@@ -91,7 +91,7 @@
   function clearTimers() { while (timers.length) clearTimeout(timers.pop()); }
 
   /* ═════ 進度儲存（localStorage，失敗就只存在記憶體） ═════ */
-  var KEY = 'klp.v1', mem = null;
+  var KEY = (D && D.key) || 'klp.v1', mem = null;
   function load() {
     if (mem) return mem;
     try { mem = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { mem = null; }
@@ -295,12 +295,13 @@
     K.screen = 'home'; stopSpeech();
     var cards = D.tracks.map(function (t) {
       var s = trackStars(t);
-      return '<button class="card track focusable" data-act="track" data-id="' + t.id + '">' +
+      return '<button class="card track focusable" data-act="track" data-id="' + t.id + '"' +
+        (D.tracks.length > 2 ? ' style="width:' + Math.floor(1700 / D.tracks.length) + 'px;margin:0 14px"' : '') + '>' +
         '<div class="big-icon">' + t.icon + '</div><div class="card-title">' + U.esc(t.title) + '</div>' +
         '<div class="card-sub">★ ' + s.got + ' / ' + s.max + '</div></button>';
     }).join('');
     var dbg = K.debug ? '<div class="dbg">除錯模式｜字型測試：🍎🐱🍞✈️🐘🐻　ㄅㄆㄇㄈㄉㄊㄋㄌ｜所有關卡已解鎖</div>' : '';
-    show('<div class="home"><h1 class="logo">小小學習樂園</h1><p class="tagline">選一個，開始玩吧！</p>' +
+    show('<div class="home"><h1 class="logo">' + U.esc(D.title || '小小學習樂園') + '</h1><p class="tagline">選一個，開始玩吧！</p>' +
       '<div class="row">' + cards + '</div>' + dbg +
       '<div class="footer"><button class="chip focusable" data-act="sound">' + soundLabel() + '</button>' +
       '<button class="chip focusable" data-act="voice">' + voiceLabel() + '</button>' +
@@ -418,6 +419,11 @@
   function startRound(li) {
     var g = K.games[nav.gid];
     nav.stage = stageOf(g, li);
+    if (g.play) {   // 不是選擇題的遊戲（例如翻牌）自己畫畫面
+      R = { tid: nav.tid, gid: nav.gid, li: li };
+      g.play(li, { show: show, say: say, sfx: sfx, later: later, finish: finishRound, exit: exitRound });
+      return;
+    }
     R = { tid: nav.tid, gid: nav.gid, li: li, qs: g.questions(li, D.roundSize), idx: 0, first: 0, wrong: 0, lock: false };
     showQuestion();
   }
@@ -433,15 +439,21 @@
     var q = R.qs[R.idx], n = q.options.length, opts = '', i;
     R.wrong = 0; R.lock = false;
     for (i = 0; i < n; i++) opts += '<button class="opt focusable" data-act="pick" data-i="' + i + '">' + q.options[i].html + '</button>';
-    var replay = function () { say(q.say); };
+    var replay = function () { say(q.say); }, ready = false;
     show('<div class="play"><div class="topbar"><button class="chip l focusable" data-act="exit">↩ 回去</button>' +
       '<div class="dots">' + dots() + '</div><button class="chip r focusable" data-act="replay">🔊 再聽一次</button></div>' +
       '<div class="stagearea' + (q.top ? '' : ' notop') + '"><div class="qtop">' + (q.top || '') + '</div><div class="qtext">' + U.esc(q.text) + '</div></div>' +
       '<div class="opts n' + n + '">' + opts + '</div></div>', {
       focus: '.opt[data-i="' + Math.floor((n - 1) / 2) + '"]',
       back: exitRound, replay: replay,
+      onFocus: function (el) {
+        if (!ready || el.getAttribute('data-act') !== 'pick') return;
+        var o = q.options[+el.getAttribute('data-i')];
+        if (o.say) say([o.say]);
+      },
       on: { exit: exitRound, replay: replay, pick: pick }
     });
+    ready = true;
     later(replay, 350);
   }
 
@@ -470,7 +482,7 @@
         later(nextQuestion, Math.max(400, 1500 - (Date.now() - t0)));
       };
       say(q.praise || [], go);
-      later(go, 6000);
+      later(go, q.wait || 6000);
     } else {
       R.wrong++;
       btn.classList.add('wrong');
@@ -490,9 +502,9 @@
     if (R.idx >= R.qs.length) finishRound(); else showQuestion();
   }
 
-  function finishRound() {
+  function finishRound(given) {
     K.screen = 'result';
-    var ratio = R.first / R.qs.length, stars = ratio >= 0.85 ? 3 : (ratio >= 0.6 ? 2 : 1);
+    var ratio = R.qs ? R.first / R.qs.length : 0, stars = given || (ratio >= 0.85 ? 3 : (ratio >= 0.6 ? 2 : 1));
     var P = prof(R.tid), key = R.gid + ':' + R.li;
     if ((P.lv[key] || 0) < stars) P.lv[key] = stars;
     save();

@@ -187,7 +187,7 @@
   }
 
   K.registerGame({
-    id: 'english', title: 'ABC 探險隊', icon: '🔤', desc: '認識字母，找開頭的字母和物品',
+    id: 'english', title: 'ABC 探險隊', icon: '🚀', desc: '認識字母和單字',
     stages: D.stages, levels: D.levels, questions: questions, intro: intro,
     skillGroups: function () {
       return [{ title: '字母', items: ALL.map(function (L) { return { k: 'en:' + L, label: L }; }) }];
