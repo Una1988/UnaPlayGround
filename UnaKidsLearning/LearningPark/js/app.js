@@ -329,7 +329,8 @@
     var t = findTrack(tid), cards = '';
     t.games.forEach(function (gid) {
       var g = K.games[gid];
-      cards += '<button class="card track focusable" data-act="game" data-id="' + gid + '"><div class="big-icon">' + g.icon +
+      cards += '<button class="card track focusable" data-act="game" data-id="' + gid + '"' +
+        (t.games.length > 2 ? ' style="width:500px;margin:0 24px"' : '') + '><div class="big-icon">' + g.icon +
         '</div><div class="card-title">' + U.esc(g.title) + '</div><div class="card-sub">' + U.esc(g.desc || '') + '</div></button>';
     });
     show('<div class="head"><button class="chip back focusable" data-act="back">↩ 回首頁</button><h2>' + U.esc(t.title) + '</h2></div>' +
@@ -520,10 +521,8 @@
     K.screen = 'parent'; stopSpeech();
     var cols = '';
     D.tracks.forEach(function (t) {
-      var inner = '';
       t.games.forEach(function (gid) {
-        var g = K.games[gid];
-        inner += '<h3>' + g.icon + ' ' + U.esc(g.title) + '</h3>';
+        var g = K.games[gid], inner = '';
         g.skillGroups().forEach(function (grp) {
           inner += '<div class="grp">' + (grp.title ? '<div class="grp-t">' + U.esc(grp.title) + '</div>' : '');
           grp.items.forEach(function (it) {
@@ -533,8 +532,8 @@
           });
           inner += '</div>';
         });
+        cols += '<section class="pcol"><h3>' + g.icon + ' ' + U.esc(g.title) + '</h3><div class="grp-t">' + t.icon + ' ' + U.esc(t.title) + '</div>' + inner + '</section>';
       });
-      cols += '<section class="pcol"><h3>' + t.icon + ' ' + U.esc(t.title) + '</h3>' + inner + '</section>';
     });
     show('<div class="parent"><h2>家長學習報告</h2><div class="pcols">' + cols + '</div>' +
       '<div class="legend"><span class="sk good">熟</span>熟練（答過 3 次以上、第一次就答對 80% 以上）' +

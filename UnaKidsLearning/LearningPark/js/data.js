@@ -7,7 +7,7 @@ window.KLP_DATA = {
   // 兩個年齡軌道（對應兩個孩子）。games 填遊戲 id。
   tracks: [
     { id: 'small', title: '小班 → 中班', icon: '🌱', games: ['colors'] },
-    { id: 'big',   title: '大班 → 小一', icon: '🎒', games: ['zhuyin', 'english'] }
+    { id: 'big',   title: '大班 → 小一', icon: '🎒', games: ['zhuyin', 'english', 'math'] }
   ],
 
   /* ───────── 小班：顏色形狀樂園 ───────── */
@@ -349,7 +349,7 @@ window.KLP_DATA = {
 // 圖示前面有 '~' 的，只當陪襯，不會出「只看圖」的題目。
 (function () {
   var W = window.KLP_DATA.zhuyin.words;
-  window.KLP_DATA.version = '2.1.2 (2026-12-27)';
+  window.KLP_DATA.version = '2.2.0 (2026-12-27)';
   var X = {
     'ㄅ': [['伯伯', '~👨'], ['表哥', '~👦'], ['斑馬', '🦓'], ['蝙蝠', '🦇']],
     'ㄇ': [['妹妹', '~👧'], ['木星', '~art:jupiter'], ['玫瑰', '🌹'], ['蘑菇', '🍄'], ['芒果', '🥭'], ['馬鈴薯', '🥔'], ['貓頭鷹', '🦉']],
@@ -381,4 +381,45 @@ window.KLP_DATA = {
   [['斑馬', 'ㄅㄢ ㄇㄚˇ', 'animal'], ['袋鼠', 'ㄉㄞˋ ㄕㄨˇ', 'animal'], ['河馬', 'ㄏㄜˊ ㄇㄚˇ', 'animal'], ['孔雀', 'ㄎㄨㄥˇ ㄑㄩㄝˋ', 'animal'],
    ['番茄', 'ㄈㄢ ㄑㄧㄝˊ', 'food'], ['檸檬', 'ㄋㄧㄥˊ ㄇㄥˊ', 'food'], ['櫻桃', 'ㄧㄥ ㄊㄠˊ', 'food'], ['茄子', 'ㄑㄧㄝˊ ㄗ˙', 'food']
   ].forEach(function (a) { SP.push({ word: a[0], zy: a[1].split(' '), cat: a[2] }); });
+})();
+
+/* ───────── 數字小商店 ─────────
+   op：add 加、sub 減、mul 乘、mix 混合（從 ops 抽）　view：obj 物品、num 算式　fill：填空格
+   max：一位數關卡的最大和／被減數　kind：teen 進位退位、tens 整十、two1 兩位與一位、two2 兩位與兩位
+   carry：false 不進退位、true 一定要進退位　tables：乘法用哪幾個數 */
+(function () {
+  function L(title, o) { o.title = title; o.options = o.options || 3; o.intro = false; return o; }
+  window.KLP_DATA.math = {
+    stages: [{ name: '階段一　一位數加減', from: 0 }, { name: '階段二　兩位數加減', from: 10 }, { name: '階段三　乘法', from: 18 }],
+    levels: [
+      L('合起來（5以內）', { op: 'add', view: 'obj', max: 5 }),
+      L('拿走了（5以內）', { op: 'sub', view: 'obj', max: 5 }),
+      L('10以內加法', { op: 'add', view: 'obj', max: 10 }),
+      L('10以內減法', { op: 'sub', view: 'obj', max: 10 }),
+      L('加法算式', { op: 'add', view: 'num', max: 10 }),
+      L('減法算式', { op: 'sub', view: 'num', max: 10 }),
+      L('進位加法', { op: 'add', view: 'num', kind: 'teen', options: 4 }),
+      L('退位減法', { op: 'sub', view: 'num', kind: 'teen', options: 4 }),
+      L('空格是多少', { op: 'mix', ops: ['add', 'sub'], view: 'num', max: 10, fill: true }),
+      L('一位數挑戰', { op: 'mix', ops: ['add', 'sub'], view: 'num', kind: 'teen', options: 4 }),
+
+      L('整十加減', { op: 'mix', ops: ['add', 'sub'], view: 'num', kind: 'tens' }),
+      L('兩位加一位', { op: 'add', view: 'num', kind: 'two1', carry: false }),
+      L('兩位減一位', { op: 'sub', view: 'num', kind: 'two1', carry: false }),
+      L('兩位數加法', { op: 'add', view: 'num', kind: 'two2', carry: false }),
+      L('兩位數減法', { op: 'sub', view: 'num', kind: 'two2', carry: false }),
+      L('兩位進位加法', { op: 'add', view: 'num', kind: 'two2', carry: true, options: 4 }),
+      L('兩位退位減法', { op: 'sub', view: 'num', kind: 'two2', carry: true, options: 4 }),
+      L('兩位數挑戰', { op: 'mix', ops: ['add', 'sub'], view: 'num', kind: 'two2', options: 4 }),
+
+      L('幾個幾', { op: 'mul', view: 'obj', tables: [2, 3] }),
+      L('2 和 5（圖）', { op: 'mul', view: 'obj', tables: [2, 5] }),
+      L('2 和 5 的乘法', { op: 'mul', view: 'num', tables: [2, 5] }),
+      L('4 和 8 的乘法', { op: 'mul', view: 'num', tables: [4, 8] }),
+      L('3、6、9', { op: 'mul', view: 'num', tables: [3, 6, 9], options: 4 }),
+      L('1 和 7 的乘法', { op: 'mul', view: 'num', tables: [1, 7], options: 4 }),
+      L('乘法填空', { op: 'mul', view: 'num', tables: [2, 3, 4, 5], fill: true }),
+      L('九九大挑戰', { op: 'mul', view: 'num', tables: [2, 3, 4, 5, 6, 7, 8, 9], options: 4 })
+    ]
+  };
 })();
