@@ -80,6 +80,27 @@
     return out;
   };
 
+  function lvKey(gid, i) { var lv = K.games[gid].levels[i]; return gid + ':' + (lv && lv.mix ? lv.id : i); }
+
+  /* 每個選擇題遊戲自動加「挑戰」階段：從該遊戲的各關隨機抽題 */
+  function addMixLevels(g) {
+    if (g.play || g.mixed) return;
+    g.mixed = true;
+    var base = g.questions, sources = [];
+    g.levels.forEach(function (lv, i) { if (!lv.story) sources.push(i); });
+    g.stages = g.stages || [{ name: '練習', from: 0 }];
+    g.stages.push({ name: '挑戰', from: g.levels.length, open: true });
+    g.levels = g.levels.concat([
+      { title: '隨機 10 題', mix: true, id: 'mix10', count: 10 },
+      { title: '長跑 16 題', mix: true, id: 'mix16', count: 16 }
+    ]);
+    g.questions = function (li, n) {
+      var lv = g.levels[li];
+      if (!lv.mix) return base(li, n);
+      return U.sequence(sources, lv.count).map(function (i) { return U.pick(base(i, n)); });
+    };
+  }
+
   function later(fn, ms) {
     var id = setTimeout(function () {
       var i = timers.indexOf(id); if (i >= 0) timers.splice(i, 1);
@@ -106,7 +127,7 @@
     if (!m.p[id]) m.p[id] = { lv: {}, stats: {} };
     return m.p[id];
   }
-  function resetAll() { var m = load(); mem = { p: {}, sound: m.sound, voice: m.voice }; save(); }
+  function resetAll() { var m = load(); mem = { p: {}, sound: m.sound, voice: m.voice, zy: m.zy }; save(); }
 
   /* ═════ 聲音：合成音效 + 錄音檔 + 語音朗讀 ═════ */
   var ac = null;
@@ -261,6 +282,82 @@
   }
   K.say = say; K.sfx = sfx; K.stopSpeech = stopSpeech;
 
+  /* ═════ 注音標示 ═════
+     用自帶注音的字型 Bpmf Huninn（Google Fonts，需要網路；載不到就顯示一般字型）。
+     注音小郵差的作答畫面不標注音，否則答案就寫在題目上了。 */
+  function zyOn() { return load().zy !== false; }
+  function zyLabel() { return zyOn() ? 'ㄅ 注音：開' : 'ㄅ 注音：關'; }
+  // 破音字：字型內建其他讀音，在字後面加「讀音選擇碼」就能切換（不用換字型，大小位置才一致）。
+  // [詞, 詞裡第幾個字, 第幾個讀音]。讀音編號用 zy-test.html 查；發現標錯的字，加在這裡就好。
+  var ZY_FIX = [
+    ['睡覺', 1, 1], ['數一數', 0, 1], ['數一數', 2, 1], ['數數', 0, 1], ['數數', 1, 1], ['數零錢', 0, 1], ['數到', 0, 1], ['數出', 0, 1],
+    ['接著數', 2, 1], ['跳著數', 2, 1], ['一起數', 2, 1], ['音樂', 1, 1], ['長大', 0, 1], ['長高', 0, 1], ['銀行', 1, 1],
+    ['排得', 1, 1], ['收得', 1, 1], ['飛得', 1, 1], ['跑得', 1, 1], ['看得', 1, 1], ['找得', 1, 1], ['記得', 1, 1], ['覺得', 1, 1], ['認得', 1, 1],
+    ['著火', 0, 3], ['空格', 0, 1], ['有空', 1, 1], ['要還', 1, 1], ['還回', 0, 1], ['還給', 0, 1],
+    ['跌倒', 1, 1], ['摔倒', 1, 1], ['翻倒', 1, 1], ['倒下', 0, 1], ['到處', 1, 1], ['中暑', 0, 1], ['量一量', 0, 1], ['量一量', 2, 1],
+    ['當作', 0, 1], ['為什麼', 0, 1], ['種番茄', 0, 1], ['種了', 0, 1], ['種什麼', 0, 1]
+  ];
+  // U+E01E1 起是第 2、3、4… 個讀音（JavaScript 裡要寫成兩個代碼）
+  function selector(k) { return '\uDB40' + String.fromCharCode(0xDDE0 + k); }
+  function annotate(root) {
+    if (!document.createTreeWalker) return;
+    var walker = document.createTreeWalker(root, 4, null, false), nodes = [], n;   // 4 = 只看文字
+    while ((n = walker.nextNode())) { if (!n.parentNode.ownerSVGElement) nodes.push(n); }
+    nodes.forEach(function (node) {
+      var t = node.nodeValue, marks = {}, found = false, out = '', i;
+      ZY_FIX.forEach(function (f) {
+        var at = t.indexOf(f[0]);
+        while (at >= 0) { marks[at + f[1]] = f[2]; found = true; at = t.indexOf(f[0], at + 1); }
+      });
+      if (!found) return;
+      for (i = 0; i < t.length; i++) out += t.charAt(i) + (marks[i] ? selector(marks[i]) : '');
+      node.nodeValue = out;
+    });
+  }
+  function setupZhuyinStyle() {
+    if (!window.document || !document.head || !document.createElement) return;
+    var link = document.createElement('link'), style = document.createElement('style');
+    link.rel = 'stylesheet'; link.href = 'https://fonts.googleapis.com/css2?family=Bpmf+Huninn&display=swap';
+    style.textContent =
+      '.screen.zy,.screen.zy *{font-family:"Bpmf Huninn","Noto Sans TC","Microsoft JhengHei",sans-serif !important}' +
+      '.screen.zy .logo{-webkit-text-stroke:0 !important}' +
+      '';
+    document.head.appendChild(link); document.head.appendChild(style);
+  }
+  setupZhuyinStyle();
+
+  /* ═════ 放不下就自動縮小 ═════
+     題目圖、選項、關卡名稱、卡片、家長報告的內容長短不一（注音也會讓字變寬），超出框時整塊等比例縮小。 */
+  var FIT = '.qtop, .opt, .lvl-title, .track, .icard, .pcol';
+  function fitAll() {
+    if (!screenEl) return;
+    Array.prototype.forEach.call(screenEl.querySelectorAll(FIT), function (box) {
+      var inner = box.firstChild, cs, w, h, iw, ih, k;
+      if (!box.firstChild || box.querySelector('.shape') && box.className.indexOf('opt') >= 0) return;
+      if (!(inner && inner.className === 'fit' && box.childNodes.length === 1)) {
+        inner = document.createElement('div'); inner.className = 'fit';
+        while (box.firstChild) inner.appendChild(box.firstChild);
+        box.appendChild(inner);
+      }
+      inner.style.transform = inner.style.webkitTransform = inner.style.width = inner.style.maxWidth = '';
+      cs = window.getComputedStyle(box);
+      w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      h = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+      if (inner.scrollWidth > inner.offsetWidth + 1) {   // 內容比框寬：讓內層跟內容一樣寬，縮小後才會置中
+        inner.style.maxWidth = 'none'; inner.style.width = inner.scrollWidth + 'px';
+      }
+      iw = Math.max(inner.offsetWidth, inner.scrollWidth); ih = Math.max(inner.offsetHeight, inner.scrollHeight);
+      if (!iw || !ih || w <= 0 || h <= 0) return;
+      k = Math.min(1, w / iw, h / ih);
+      if (k < 1) {
+        inner.style.transformOrigin = inner.style.webkitTransformOrigin = box.className.indexOf('pcol') >= 0 ? '50% 0' : '50% 50%';
+        inner.style.transform = inner.style.webkitTransform = 'scale(' + k + ')';
+      }
+    });
+  }
+  // 注音字型比較晚載入完，載完再量一次
+  if (window.document && document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', fitAll);
+
   /* ═════ 畫面切換 ═════ */
   function show(html, opts) {
     opts = opts || {};
@@ -269,8 +366,11 @@
     K.back = opts.back || null;
     K.replay = opts.replay || null;
     K.onFocus = opts.onFocus || null;
-    screenEl.className = 'screen ' + (opts.cls || '');
+    var zy = zyOn() && !(nav.gid === 'zhuyin' && (K.screen === 'play' || K.screen === 'intro'));
+    screenEl.className = 'screen ' + (opts.cls || '') + (zy ? ' zy' : '');
     screenEl.innerHTML = html;
+    if (zy) annotate(screenEl);
+    fitAll();
     var f = (opts.focus && screenEl.querySelector(opts.focus)) || screenEl.querySelector('[data-focus]') || screenEl.querySelector('.focusable');
     if (f) f.focus();
   }
@@ -284,28 +384,33 @@
   function trackStars(t) {
     var got = 0, max = 0, P = prof(t.id);
     t.games.forEach(function (gid) {
-      K.games[gid].levels.forEach(function (lv, i) { max += 3; got += P.lv[gid + ':' + i] || 0; });
+      K.games[gid].levels.forEach(function (lv, i) { max += 3; got += P.lv[lvKey(gid, i)] || 0; });
     });
     return { got: got, max: max };
   }
-  function unlocked(tid, gid, li) { return K.debug || li === 0 || (prof(tid).lv[gid + ':' + (li - 1)] || 0) > 0; }
+  function unlocked(tid, gid, li) {
+    // stages 裡有 open: true 的階段，第一關直接開放
+    var opened = (K.games[gid].stages || []).some(function (st) { return st.open && st.from === li; });
+    return K.debug || !!load().parent || li === 0 || opened || !!K.games[gid].levels[li].mix || (prof(tid).lv[lvKey(gid, li - 1)] || 0) > 0;
+  }
 
   /* ── 首頁 ── */
   function home() {
-    K.screen = 'home'; stopSpeech();
+    K.screen = 'home'; nav = {}; stopSpeech();
     var cards = D.tracks.map(function (t) {
       var s = trackStars(t);
       return '<button class="card track focusable" data-act="track" data-id="' + t.id + '"' +
-        (D.tracks.length > 2 ? ' style="width:' + Math.floor(1700 / D.tracks.length) + 'px;margin:0 14px"' : '') + '>' +
+        (D.tracks.length > 2 ? ' style="width:' + (Math.floor(1700 / D.tracks.length) - 44) + 'px;margin:0 20px"' : '') + '>' +
         '<div class="big-icon">' + t.icon + '</div><div class="card-title">' + U.esc(t.title) + '</div>' +
         '<div class="card-sub">★ ' + s.got + ' / ' + s.max + '</div></button>';
     }).join('');
     var dbg = K.debug ? '<div class="dbg">除錯模式｜字型測試：🍎🐱🍞✈️🐘🐻　ㄅㄆㄇㄈㄉㄊㄋㄌ｜所有關卡已解鎖</div>' : '';
     show('<div class="home"><h1 class="logo">' + U.esc(D.title || '小小學習樂園') + '</h1><p class="tagline">選一個，開始玩吧！</p>' +
-      '<div class="row">' + cards + '</div>' + dbg +
+      '<div class="row' + (D.tracks.length > 2 ? ' many' : '') + '">' + cards + '</div>' + dbg +
       '<div class="footer"><button class="chip focusable" data-act="sound">' + soundLabel() + '</button>' +
       '<button class="chip focusable" data-act="voice">' + voiceLabel() + '</button>' +
-      '<span class="hint">家長：按遙控器的藍色鍵（鍵盤 P）看學習報告　v' + D.version + '</span></div></div>', {
+      '<button class="chip focusable" data-act="zy">' + zyLabel() + '</button>' +
+      '<span class="hint">家長：藍色鍵或 P 看報告　v' + D.version + (load().parent ? '　｜家長模式：全部解鎖' : '') + '</span></div></div>', {
       focus: '.track',
       on: {
         track: function (el) { openTrack(el.getAttribute('data-id')); },
@@ -314,7 +419,11 @@
           el.textContent = soundLabel();
           if (m.sound) sfx('ok'); else stopSpeech();
         },
-        voice: function (el) { nextVoice(); el.textContent = voiceLabel(); }
+        voice: function (el) { nextVoice(); el.textContent = voiceLabel(); },
+        zy: function () {
+          var m = load(); m.zy = !zyOn(); save(); home();
+          var b = screenEl.querySelector('[data-act="zy"]'); if (b) b.focus();
+        }
       }
     });
   }
@@ -331,11 +440,11 @@
     t.games.forEach(function (gid) {
       var g = K.games[gid];
       cards += '<button class="card track focusable" data-act="game" data-id="' + gid + '"' +
-        (t.games.length > 2 ? ' style="width:500px;margin:0 24px"' : '') + '><div class="big-icon">' + g.icon +
+        (t.games.length > 2 ? ' style="width:520px;margin:0 24px"' : '') + '><div class="big-icon">' + g.icon +
         '</div><div class="card-title">' + U.esc(g.title) + '</div><div class="card-sub">' + U.esc(g.desc || '') + '</div></button>';
     });
     show('<div class="head"><button class="chip back focusable" data-act="back">↩ 回首頁</button><h2>' + U.esc(t.title) + '</h2></div>' +
-      '<div class="home"><div class="row" style="margin-top:40px">' + cards + '</div></div>', {
+      '<div class="home"><div class="row' + (t.games.length > 2 ? ' many' : '') + '" style="margin-top:40px">' + cards + '</div></div>', {
       focus: '.track', back: home,
       on: { back: home, game: function (el) { levelsScreen(tid, el.getAttribute('data-id'), function () { gamesScreen(tid); }); } }
     });
@@ -351,12 +460,12 @@
     K.screen = 'levels'; stopSpeech();
     var g = K.games[gid], P = prof(tid), cards = '', tabs = '', focusIdx = -1, next = -1, shown = 0;
     if (stage === undefined && nav.gid === gid && nav.tid === tid) stage = nav.stage;
-    g.levels.forEach(function (lv, i) { if (next < 0 && unlocked(tid, gid, i) && !P.lv[gid + ':' + i]) next = i; });
+    g.levels.forEach(function (lv, i) { if (next < 0 && unlocked(tid, gid, i) && !P.lv[lvKey(gid, i)]) next = i; });
     if (stage === undefined) stage = stageOf(g, next < 0 ? 0 : next);
     nav = { tid: tid, gid: gid, backFn: backFn, stage: stage };
     g.levels.forEach(function (lv, i) {
       if (stageOf(g, i) !== stage) return;
-      var s = P.lv[gid + ':' + i] || 0, open = unlocked(tid, gid, i);
+      var s = P.lv[lvKey(gid, i)] || 0, open = unlocked(tid, gid, i);
       shown++;
       if (focusIdx < 0 && open && s === 0) focusIdx = i;
       cards += '<button class="card lvl focusable' + (open ? '' : ' locked') + '" data-act="level" data-i="' + i + '"' +
@@ -365,7 +474,7 @@
         (open ? '' : '<div class="lock">🔒</div>') + '</button>';
     });
     (g.stages || []).forEach(function (st, k) {
-      tabs += '<button class="chip focusable stage-tab' + (k === stage ? ' on' : '') + '" data-act="stage" data-s="' + k + '">' + U.esc(st.name) + '</button>';
+      tabs += '<button class="chip focusable stage-tab' + (k === stage ? ' on' : '') + '" data-act="stage" data-s="' + k + '">' + (k + 1) + '. ' + U.esc(st.name.replace(/^階段.\u3000/, '')) + '</button>';
     });
     show('<div class="head"><button class="chip back focusable" data-act="back">↩ 回上一頁</button><h2>' + g.icon + ' ' + U.esc(g.title) + '</h2></div>' +
       '<div class="stages">' + tabs + '</div><div class="levels dense">' + cards + '</div>', {
@@ -385,7 +494,7 @@
             sfx('no'); say(['先玩前面的關卡喔']);
             return;
           }
-          var lv = g.levels[i], done = prof(tid).lv[gid + ':' + i] || 0;
+          var lv = g.levels[i], done = prof(tid).lv[lvKey(gid, i)] || 0;
           if (lv.intro && g.intro && !done) introScreen(i); else startRound(i);
         }
       }
@@ -442,8 +551,8 @@
     var replay = function () { say(q.say); }, ready = false;
     show('<div class="play"><div class="topbar"><button class="chip l focusable" data-act="exit">↩ 回去</button>' +
       '<div class="dots">' + dots() + '</div><button class="chip r focusable" data-act="replay">🔊 再聽一次</button></div>' +
-      '<div class="stagearea' + (q.top ? '' : ' notop') + '"><div class="qtop">' + (q.top || '') + '</div><div class="qtext">' + U.esc(q.text) + '</div></div>' +
-      '<div class="opts n' + n + '">' + opts + '</div></div>', {
+      '<div class="stagearea' + (q.top ? '' : ' notop') + '"><div class="qtop">' + (q.top || '') + '</div><div class="qtext' + (q.text.length > 18 ? ' long' : '') + '">' + U.esc(q.text) + '</div></div>' +
+      '<div class="opts n' + n + (q.layout ? ' ' + q.layout : '') + '">' + opts + '</div></div>', {
       focus: '.opt[data-i="' + Math.floor((n - 1) / 2) + '"]',
       back: exitRound, replay: replay,
       onFocus: function (el) {
@@ -505,7 +614,7 @@
   function finishRound(given) {
     K.screen = 'result';
     var ratio = R.qs ? R.first / R.qs.length : 0, stars = given || (ratio >= 0.85 ? 3 : (ratio >= 0.6 ? 2 : 1));
-    var P = prof(R.tid), key = R.gid + ':' + R.li;
+    var P = prof(R.tid), key = lvKey(R.gid, R.li);
     if ((P.lv[key] || 0) < stars) P.lv[key] = stars;
     save();
     var g = K.games[R.gid], li = R.li, hasNext = li + 1 < g.levels.length;
@@ -514,7 +623,7 @@
     var toLevels = function () { R = null; levelsScreen(nav.tid, nav.gid, nav.backFn); };
     var nextLv = function () {
       var lv = g.levels[li + 1];
-      if (lv.intro && g.intro && !(prof(nav.tid).lv[nav.gid + ':' + (li + 1)] || 0)) introScreen(li + 1); else startRound(li + 1);
+      if (lv.intro && g.intro && !(prof(nav.tid).lv[lvKey(nav.gid, li + 1)] || 0)) introScreen(li + 1); else startRound(li + 1);
     };
     show('<div class="result"><h2>' + (stars === 3 ? '好棒喔！' : '完成了！') + '</h2>' +
       '<div class="bigstars">' + starHtml(stars) + '</div><div class="sub">' + msgs[stars - 1] + '</div>' +
@@ -529,6 +638,8 @@
   }
 
   /* ── 家長報告 ── */
+  // 家長模式：所有關卡都開放（星星照常記錄），會記住，直到再按一次關掉
+  function parentLabel() { return load().parent ? '🔓 家長模式：開' : '🔒 家長模式：關'; }
   function parentScreen() {
     K.screen = 'parent'; stopSpeech();
     var cols = '';
@@ -551,10 +662,16 @@
       '<div class="legend"><span class="sk good">熟</span>熟練（答過 3 次以上、第一次就答對 80% 以上）' +
       '<span class="sk learn">練</span>練習中<span class="sk new">新</span>還沒玩</div>' +
       '<div class="pfoot"><button class="chip focusable" data-act="back" data-focus="1">↩ 回首頁</button>' +
-      '<button class="chip warn focusable" data-act="reset" style="margin-left:40px">清除所有進度</button></div></div>', {
+      '<button class="chip focusable' + (load().parent ? ' on' : '') + '" data-act="pmode">' + parentLabel() + '</button>' +
+      '<button class="chip warn focusable" data-act="reset">清除所有進度</button></div></div>', {
       back: home,
       on: {
         back: home,
+        pmode: function (el) {
+          var m = load(); m.parent = !m.parent; save();
+          el.textContent = parentLabel();
+          el.classList.toggle('on', !!m.parent);
+        },
         reset: function (el) {
           if (el.getAttribute('data-sure')) { resetAll(); home(); }
           else { el.setAttribute('data-sure', '1'); el.textContent = '再按一次確定清除'; }
@@ -641,6 +758,7 @@
   }
 
   K.start = function () {
+    Object.keys(K.games).forEach(function (id) { addMixLevels(K.games[id]); });
     screenEl = document.getElementById('screen');
     bind(); fit(); home();
   };

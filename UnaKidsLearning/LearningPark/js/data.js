@@ -41,7 +41,7 @@ window.KLP_DATA = {
     //   matchColor / matchShape 找一樣的　nameColor / nameShape 聽名稱找　nameBoth 顏色形狀混合　mix 顏色加形狀
     //   count 數一數　countKind 數指定的顏色或形狀　size 最大最小　odd 找不一樣的
     //   pattern 接下來是什麼　blend 顏色變變變（混色）　objColor 東西是什麼顏色　objFind 找出某顏色的東西
-    //   challenge 大挑戰（從 modes 裡面輪流出題）
+    //   challenge 大考驗（從 modes 裡面輪流出題）
     // intro：先認識一下的卡片（第一次玩這關時出現）
     levels: [
       { title: '找一樣的顏色', mode: 'matchColor', colors: ['red', 'yellow', 'blue'], options: 3 },
@@ -242,7 +242,7 @@ window.KLP_DATA = {
       { title: '找物品 I–P', letters: ['I', 'J', 'K', 'L', 'M', 'N', 'O', 'P'], options: 3, types: ['W'], intro: false },
       { title: '找物品 Q–Z', letters: ['Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z'], options: 3, types: ['W'], intro: false },
       { title: '物品大複習', letters: 'ALL', options: 4, types: ['W'], intro: false },
-      // ── 挑戰 ──
+      // ── 考驗 ──
       { title: '只聽單字找字母', letters: 'ALL', options: 4, types: ['P'], intro: false },
       { title: '只看圖找物品',   letters: 'ALL', options: 4, types: ['V'], intro: false },
       { title: '英文大挑戰',     letters: 'ALL', options: 4, types: ['L', 'W', 'P', 'V', 'O'], intro: false }
@@ -349,7 +349,7 @@ window.KLP_DATA = {
 // 圖示前面有 '~' 的，只當陪襯，不會出「只看圖」的題目。
 (function () {
   var W = window.KLP_DATA.zhuyin.words;
-  window.KLP_DATA.version = '2.3.1 (2026-12-27)';
+  window.KLP_DATA.version = '2.12.0 (2026-12-31)';
   var X = {
     'ㄅ': [['伯伯', '~👨'], ['表哥', '~👦'], ['斑馬', '🦓'], ['蝙蝠', '🦇']],
     'ㄇ': [['妹妹', '~👧'], ['木星', '~art:jupiter'], ['玫瑰', '🌹'], ['蘑菇', '🍄'], ['芒果', '🥭'], ['馬鈴薯', '🥔'], ['貓頭鷹', '🦉']],
@@ -390,7 +390,7 @@ window.KLP_DATA = {
 (function () {
   function L(title, o) { o.title = title; o.options = o.options || 3; o.intro = false; return o; }
   window.KLP_DATA.math = {
-    stages: [{ name: '階段一　一位數加減', from: 0 }, { name: '階段二　兩位數加減', from: 10 }, { name: '階段三　乘法', from: 18 }],
+    stages: [{ name: '一位數', from: 0 }, { name: '兩位數', from: 10 }, { name: '乘法', from: 18 }],
     levels: [
       L('合起來（5以內）', { op: 'add', view: 'obj', max: 5 }),
       L('拿走了（5以內）', { op: 'sub', view: 'obj', max: 5 }),
@@ -441,4 +441,43 @@ window.KLP_DATA = {
     { title: '中班大挑戰', mode: 'challenge', max: 8, modes: ['mix', 'count', 'countKind', 'size', 'odd', 'pattern', 'blend'],
       colors: colors, shapes: shapes, options: 4 }
   );
+})();
+
+/* ───────── 數字小商店：小一　數與圖形（不用過完加減乘就能玩） ───────── */
+(function () {
+  var M = window.KLP_DATA.math;
+  function L(title, o) { o.title = title; o.options = 3; o.intro = false; return o; }
+  M.stages.push({ name: '數與圖形', from: M.levels.length, open: true });
+  M.levels.push(
+    L('數到20', { op: 'count', max: 20 }),
+    L('多和少', { op: 'more' }),
+    L('20以內比大小', { op: 'cmp', max: 20 }),
+    L('100以內比大小', { op: 'cmp', max: 99 }),
+    L('十個一數', { op: 'place', max: 49 }),
+    L('找出積木', { op: 'blocks', max: 99 }),
+    L('接著數', { op: 'seq', max: 30, steps: [1] }),
+    L('跳著數', { op: 'seq', max: 100, steps: [2, 5, 10] }),
+    L('由小排到大', { op: 'sort', max: 99 }),
+    L('比長短', { op: 'longest' }),
+    L('量一量', { op: 'measure' }),
+    L('圖形的邊', { op: 'shape' })
+  );
+})();
+
+/* ───────── 英文：第二批單字 ＋ 單字量階段 ───────── */
+(function () {
+  var E = window.KLP_DATA.english;
+  var more = 'Arm 💪 手臂,Angel 👼 天使,Bed 🛏️ 床,Boat 🚣 小船,Baby 👶 寶寶,Bag 👜 包包,Bread 🍞 麵包,Cup 🍵 杯子,Candy 🍬 糖果,Cookie 🍪 餅乾,Camera 📷 相機,Crab 🦀 螃蟹,Cloud ☁️ 雲,' +
+    'Deer 🦌 鹿,Donut 🍩 甜甜圈,Doll 🎎 娃娃,Envelope ✉️ 信封,Earth 🌏 地球,Eagle 🦅 老鷹,Fox 🦊 狐狸,Flag 🚩 旗子,Fork 🍴 叉子,Girl 👧 女孩,Glasses 👓 眼鏡,Ghost 👻 鬼,Glove 🧤 手套,' +
+    'Heart ❤️ 愛心,Honey 🍯 蜂蜜,Hamburger 🍔 漢堡,Helicopter 🚁 直升機,Jacket 🧥 外套,Kitten 🐈 小貓,Kid 🧒 小孩,Lips 👄 嘴唇,Lock 🔒 鎖,Ladybug 🐞 瓢蟲,' +
+    'Mango 🥭 芒果,Mask 😷 口罩,Mountain ⛰️ 山,Music 🎵 音樂,Mushroom 🍄 蘑菇,Noodles 🍜 麵,Nurse 👩‍⚕️ 護士,Oil 🛢️ 油,Pencil ✏️ 鉛筆,Peach 🍑 桃子,Popcorn 🍿 爆米花,Police 👮 警察,Pumpkin 🎃 南瓜,' +
+    'Rain 🌧️ 雨,Rocket 🚀 火箭,Rice 🍚 飯,Rat 🐀 大老鼠,Snow ❄️ 雪,Shark 🦈 鯊魚,Spider 🕷️ 蜘蛛,Spoon 🥄 湯匙,School 🏫 學校,Sheep 🐑 綿羊,Tooth 🦷 牙齒,Taxi 🚕 計程車,Toilet 🚽 馬桶,Telephone ☎️ 電話,Tent ⛺ 帳篷,' +
+    'Vase 🏺 花瓶,Vegetable 🥦 蔬菜,Water 💧 水,Wolf 🐺 狼,Wind 💨 風';
+  more.split(',').forEach(function (line) {
+    var a = line.split(' '), L = a[0].charAt(0);
+    E.words[L].push([a[0], a[1], a[2]]);
+  });
+  E.stages.push({ name: '單字量', from: E.levels.length, open: true });
+  function L(title, types, options) { return { title: title, letters: 'ALL', options: options, types: types, intro: false }; }
+  E.levels.push(L('聽單字選圖', ['A'], 3), L('看中文選英文', ['Z'], 3), L('看英文選中文', ['Y'], 3), L('單字量考驗', ['A', 'Z', 'Y'], 4));
 })();

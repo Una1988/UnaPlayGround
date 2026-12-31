@@ -30,7 +30,7 @@
     else if (lv.kind === 'word') U.shuffle(WORDS).slice(0, n).forEach(function (w) { pair(w[1], txt(w[0], 100), txt(w[1], 56), w[1]); });
     else if (lv.kind === 'count') U.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9]).slice(0, n).forEach(function (k) {
       var dots = ''; for (i = 0; i < k; i++) dots += '🔵' + (i % 3 === 2 ? '<br>' : '');
-      pair(k, txt(dots, 38), txt(k, 110), String(k));
+      pair(k, txt(dots, 30), txt(k, 110), String(k));
     });
     else if (lv.kind === 'case') U.shuffle('ABDEGHMNPQRT'.split('')).slice(0, n).forEach(function (c) { pair(c, txt(c, 110), txt(c.toLowerCase(), 110), c); });
     else {

@@ -14,3 +14,22 @@
 .screen .mcard.up .back { display: none; }
 .screen .mcard.done { background: #c8f2d4; }
 .screen .mhead { display: flex; justify-content: space-between; align-items: center; padding: 20px 60px 0; font-size: 44px; font-weight: bold; }
+
+/* ── 作答畫面：固定由上到下排列（上方列、題目圖、題目文字、答案），避免重疊 ── */
+.screen .play { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; }
+.screen .play .topbar { flex: none; }
+.screen .play .stagearea {
+  position: static !important; flex: 1 1 0; min-height: 0; height: auto !important; margin: 0 !important; padding: 0 40px !important;
+  display: flex !important; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;
+}
+.screen .play .qtop { position: static !important; flex: 0 1 auto; min-height: 0; height: auto !important; margin: 0 !important; text-align: center; }
+.screen .play .qtext { position: static !important; flex: none; margin: 12px auto 0 !important; font-size: 44px !important; line-height: 1.5 !important; text-align: center; }
+.screen .play .pic-big { font-size: 170px !important; line-height: 1.2 !important; }
+.screen .play .opts {
+  position: static !important; flex: none; height: auto !important; margin: 0 !important; padding: 16px 20px 40px !important;
+  display: flex !important; justify-content: center; align-items: stretch;
+}
+.screen .play .opt { position: relative !important; height: auto !important; min-height: 220px; margin: 0 18px !important; padding: 14px !important; box-sizing: border-box; }
+.screen .play .opt .pic { font-size: 100px !important; line-height: 1.2 !important; display: block; }
+.screen .play .qtop svg { width: 290px; height: 290px; }
+.screen .play .opt svg { width: 240px; height: 240px; }

@@ -85,7 +85,7 @@
 
   /* ── 進階題型 ── */
   var VOWELS = 'aeiou'.split(''), CONSONANTS = 'bcdfghjklmnpqrstvwxyz'.split('');
-  var ADV = { C: 1, E: 1, M: 1, N: 1, S: 1, R: 1 };
+  var ADV = { C: 1, E: 1, M: 1, N: 1, S: 1, R: 1, A: 1, Z: 1, Y: 1 };
   function entry(word) {
     var list = D.words[word.charAt(0)], i;
     for (i = 0; i < list.length; i++) { if (list[i][0] === word) return list[i]; }
@@ -151,7 +151,23 @@
       praise: [w[0], w[2]], sig: t + ':' + w[0], skills: []
     };
   }
+  // 單字量：A 聽單字選圖　Z 看中文選英文　Y 看英文選中文
+  function allWords() { var a = []; ALL.forEach(function (x) { a = a.concat(D.words[x]); }); return a; }
+  function qVocab(t, lv) {
+    var list = allWords(), w = U.deal('envoc' + t, list);
+    var items = U.shuffle([w].concat(U.shuffle(list.filter(function (x) { return x !== w && x[2] !== w[2]; })).slice(0, lv.options - 1)));
+    var top = t === 'A' ? '<span class="pic-big">👂</span>' : '<span class="word-big">' + U.esc(t === 'Z' ? w[2] : w[0]) + '</span>';
+    var text = t === 'A' ? '聽聽看，是哪一個？' : (t === 'Z' ? '它的英文是哪一個？' : '它是什麼意思？');
+    return {
+      top: top, text: text, say: t === 'A' ? [w[0], text] : (t === 'Z' ? [w[2], text] : [w[0], text]),
+      options: items.map(function (x) {
+        return { html: t === 'A' ? pic('pic', x) : '<span class="wd lone">' + U.esc(t === 'Z' ? x[0] : x[2]) + '</span>', correct: x === w };
+      }),
+      praise: [w[0], w[2]], sig: t + 'v:' + w[0], skills: [{ k: 'en:' + w[0].charAt(0) }]
+    };
+  }
   function advanced(t, lv) {
+    if (t === 'A' || t === 'Z' || t === 'Y') return qVocab(t, lv);
     if (t === 'C') return qCase(lv);
     if (t === 'E') return qEnd(U.deal('enE', spellList()), lv);
     if (t === 'M' || t === 'N') return qMissing(t, lv);

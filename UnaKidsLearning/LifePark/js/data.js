@@ -1,10 +1,10 @@
 /* 生活小達人：內容都在這裡 */
 window.KLP_DATA = {
-  title: '生活小達人', version: '1.0.0 (2026-12-27)',
+  title: '生活小達人', version: '1.6.0 (2026-12-31)',
   key: 'klp.life', deckKey: 'klp.life.deck',     // 進度和學習樂園分開存
   roundSize: 8,
   tracks: [
-    { id: 'safe',  title: '安全小達人', icon: '🚦', games: ['safety'] },
+    { id: 'safe',  title: '安全和生活', icon: '🚦', games: ['safety', 'life'] },
     { id: 'mem',   title: '翻翻記憶牌', icon: '🃏', games: ['memory'] },
     { id: 'clock', title: '看懂時鐘',   icon: '⏰', games: ['clock'] },
     { id: 'money', title: '小小理財家', icon: '💰', games: ['money'] }
